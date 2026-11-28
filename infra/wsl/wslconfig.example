@@ -1,0 +1,19 @@
+# ==============================================================================
+# Mẫu cấu hình .wslconfig cho Windows WSL2 (Phase 0)
+# Hướng dẫn áp dụng (chạy trong PowerShell):
+#   Copy-Item .\infra\wsl\wslconfig.example "$env:USERPROFILE\.wslconfig"
+#   wsl --shutdown
+# ==============================================================================
+
+[wsl2]
+# Giới hạn RAM tối đa cho WSL2/Docker Desktop (điều chỉnh theo RAM máy thực tế)
+memory=6GB
+
+# Giới hạn số nhân CPU cấp cho WSL2
+processors=4
+
+# Dung lượng swap dự phòng
+swap=2GB
+
+# Cho phép truy cập cổng localhost từ Windows vào WSL2 mượt mà
+localhostForwarding=true

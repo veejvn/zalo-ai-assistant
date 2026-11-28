@@ -1,0 +1,25 @@
+# Chuẩn hóa line endings giữa Windows và WSL2 / Docker Linux
+* text=auto eol=lf
+
+# Shell scripts, Docker, YAML, JSON, Markdown dùng LF
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.json5 text eol=lf
+*.md text eol=lf
+Dockerfile* text eol=lf
+Caddyfile* text eol=lf
+
+# PowerShell scripts dùng CRLF chuẩn Windows
+*.ps1 text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
