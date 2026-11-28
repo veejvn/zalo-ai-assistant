@@ -1,0 +1,41 @@
+// Cấu hình nền OpenClaw cho Phase 1 (Zalo Bot MVP - Long-polling + Gemini)
+// KHÔNG điền secret thật vào file này; dùng biến môi trường ${ENV_VAR}.
+{
+  gateway: {
+    mode: "local",
+    auth: {
+      mode: "token",
+      token: "${OPENCLAW_GATEWAY_TOKEN}",
+    },
+  },
+  session: {
+    // Cô lập phiên theo từng tài khoản bot + kênh + người gửi
+    dmScope: "per-account-channel-peer",
+  },
+  agents: {
+    defaults: {
+      workspace: "/home/node/.openclaw/workspace",
+      model: {
+        primary: "google/gemini-3.8-flash",
+        fallbacks: [
+          "google/gemini-3.5-flash-lite",
+          "google/gemini-2.5-flash",
+        ],
+      },
+    },
+  },
+  channels: {
+    zalo: {
+      enabled: true,
+      accounts: {
+        default: {
+          botToken: "${ZALO_BOT_TOKEN}",
+          dmPolicy: "pairing",
+          groupPolicy: "allowlist",
+          groupAllowFrom: [],
+          mediaMaxMb: 5,
+        },
+      },
+    },
+  },
+}

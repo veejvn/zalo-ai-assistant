@@ -7,9 +7,15 @@
 
 ## 1. Tình trạng Hiện tại của Dự án
 
-- **Giai đoạn hiện tại:** Hoàn tất **Documentation-First** (`docs/`) và đang hoàn thành **Phase 0: Project Foundation**.
-- **Source code runtime:** Chưa triển khai (theo đúng lộ trình Phase 0 → Phase 1).
-- **Git status:** Repository đã khởi tạo nhánh `main`, chưa có commit đầu tiên và chưa cấu hình remote.
+- **Giai đoạn hiện tại:** Đã hoàn thành triển khai kỹ thuật **Phase 1: OpenClaw + Gemini + Zalo Bot MVP** (container `zalo-ai-openclaw` đang chạy `healthy`, kết nối thành công Gemini và Zalo Bot Long-polling). Đang chờ người dùng thực hiện **test tương tác thật trên Zalo (DM pairing + Verification Gate 1)** trước khi sang Phase 2.
+- **Image & Runtime đang chạy:**
+  - `ghcr.io/openclaw/openclaw@sha256:230afbdd8344310cac1e2d8e5dfad67315e82f3757692014310e77653639acb0` (`OpenClaw 2026.11.10 (6ea542f)`)
+  - Plugin kênh Zalo: `@openclaw/zalo@2026.11.10` (`mode: polling`, `dm: pairing`, `groupPolicy: allowlist`, `mediaMaxMb: 5`)
+  - Model Gemini: `google/gemini-3.8-flash` (default), `google/gemini-3.5-flash-lite` (fallback#1), `google/gemini-2.5-flash` (fallback#2)
+- **Lưu trữ OpenClaw (Hybrid Persistent Storage):**
+  - `openclaw/workspace/` được **bind mount trực tiếp ra máy thật** (`D:\Code\agent\zalo-ai-assistant\openclaw\workspace`) cho `AGENTS.md`, `SOUL.md`, `skills/`, `MEMORY.md`, `USER.md`, `memory/*.md`.
+  - `/home/node/.openclaw` (SQLite, `@openclaw/zalo`, `openclaw.json`, logs) dùng **External Docker Volume** `zalo-ai-assistant_openclaw_state` (`external: true` trên WSL2 ext4 — tránh lỗi `SQLite database is locked` trên NTFS `9p` và không bị xóa khi chạy `docker compose down -v`), kèm lệnh `.\scripts\openclaw.ps1 backup` / `restore` xuất ra `infra\backups\`.
+- **Git status:** Repository trên nhánh `main`, chưa có commit và chưa cấu hình remote (`.env` và `infra/backups/` được `.gitignore` bảo vệ).
 
 ---
 
@@ -46,24 +52,28 @@
    - Tạo khung thư mục chuẩn `openclaw/workspace/skills/`, `apps/zalo-oa-adapter/`, `infra/wsl/wslconfig.example`, `infra/n8n/`.
    - Tạo script kiểm tra PowerShell `scripts/verify-phase0.ps1` (hỗ trợ kiểm tra môi trường, `.gitignore`, và test kết nối Gemini API an toàn không lộ key).
 
+### `2026-11-28` — Phase 1: OpenClaw + Gemini + Zalo Bot MVP
+1. Tạo `openclaw/config/openclaw.base.json5`, `openclaw/workspace/SOUL.md`, `openclaw/workspace/AGENTS.md`, `infra/docker-compose.yml` (profile `core`, bind `127.0.0.1:18789`, `cap_drop: ALL`, `no-new-privileges`), `scripts/openclaw.ps1`.
+2. Khắc phục 2 điểm tương thích runtime của `OpenClaw 2026.11.10`: cấp quyền ghi cho `openclaw.json` trong volume `openclaw_state` và bổ sung `gateway.mode: "local"`.
+3. Cài đặt plugin `npm:@openclaw/zalo@2026.11.10` vào volume bền vững.
+4. Xác minh tự động:
+   - `GET http://127.0.0.1:18789/healthz` → `HTTP 200 {"ok":true,"status":"live"}`
+   - `models list --provider google` → `google/gemini-3.8-flash`, `google/gemini-3.5-flash-lite`, `google/gemini-2.5-flash` (`Auth: yes`)
+   - `channels status --probe` → `Zalo default: enabled, configured, running, mode:polling, dm:pairing, works`
+5. Chuyển kiến trúc lưu trữ sang **Hybrid Persistent Storage**: bind mount `openclaw/workspace/` trực tiếp ra máy thật `D:\`, giữ SQLite/plugin state trên external volume `zalo-ai-assistant_openclaw_state` (ext4 WSL2, `external: true`) và bổ sung `backup` / `restore` trong `scripts/openclaw.ps1` xuất ra `infra/backups/*.tar.gz`.
+
 ---
 
-## 5. Việc Cần Hoàn thiện Thủ công Trước Phase 1
+## 5. Việc Cần Người dùng Test Thủ công (Chốt Verification Gate 1)
 
-1. Khởi động **Docker Desktop** trên Windows.
-2. (Khuyến nghị) Cài Ubuntu WSL2 (`wsl --install -d Ubuntu`), bật WSL Integration trong Docker Desktop và sao chép `infra/wsl/wslconfig.example` → `$env:USERPROFILE\.wslconfig`.
-3. Tạo `.env` từ `.env.example` và điền `GEMINI_API_KEY` (Google AI Studio) + `ZALO_BOT_TOKEN` (`bot.zaloplatforms.com`).
-4. Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-phase0.ps1` để xác nhận toàn bộ kiểm tra đều xanh.
-5. (Tùy chọn) Thực hiện `git add` và `git commit` mốc tài liệu + Phase 0 Foundation.
+1. Nhắn 1 tin DM cho Bot trên Zalo để lấy mã Pairing, rồi duyệt bằng `.\scripts\openclaw.ps1 pairing-list` và `.\scripts\openclaw.ps1 pairing-approve -Code <MA>`.
+2. Test hỏi đáp text DM, ảnh, file PDF/DOCX (`<= 5 MB`), audio/video để xác nhận thực tế mức độ hỗ trợ của `@openclaw/zalo`.
+3. Thêm Bot vào nhóm test (cập nhật `groupAllowFrom` nếu cần) và thử gửi tin nhắn **không `@mention`** rồi xem `.\scripts\openclaw.ps1 logs` xem Zalo server có chuyển tin về cho Bot hay lọc bỏ.
 
 ---
 
-## 6. Kế hoạch Phiên Làm việc Tiếp theo (Phase 1 + Verification Gate 1)
+## 6. Kế hoạch Phiên Làm việc Tiếp theo (Phase 2: Agent Skills + Memory)
 
-1. **Dựng OpenClaw + Gemini + `@openclaw/zalo` (Long-polling):**
-   - Viết `infra/docker-compose.yml` (profile `core`), cấu hình `openclaw/config/openclaw.json` (`dmPolicy: "pairing"`, `groupPolicy: "allowlist"`, `dmScope: "per-account-channel-peer"`, `mediaMaxMb: 5`).
-   - Tạo `openclaw/workspace/AGENTS.md` và `SOUL.md` tiếng Việt chuẩn mực.
-2. **Thực hiện Verification Gate 1 (bắt buộc trước Phase 2):**
-   - Kiểm tra `openclaw models list --provider google` và `openclaw channels status --probe`.
-   - Test gửi thật qua Zalo Bot: tin nhắn text DM, ảnh, file PDF/DOCX, audio/video để xác nhận thực tế mức độ hỗ trợ của `@openclaw/zalo`.
-   - Test trong nhóm chat: gửi tin nhắn **không `@mention`** và kiểm tra log xem server Zalo có chuyển về cho Bot hay lọc bỏ (cơ sở thiết kế Skill `Chat Summary` ở Phase 2).
+1. Cập nhật tài liệu theo kết quả Verification Gate 1 (đặc biệt giới hạn thực tế cho `Document Assistant`, `Media Assistant`, `Chat Summary`).
+2. Tạo và kiểm thử 6 Skills `SKILL.md` trong `openclaw/workspace/skills/`: `chat-summary`, `technical-assistant`, `web-research`, `document-assistant`, `media-assistant`, `translation`.
+3. Tinh chỉnh Memory isolation (`MEMORY.md`, `USER.md`, `memory/YYYY-MM-DD.md`), model tiering (`gemini-4-*` khi cần) và chạy bộ Golden Prompts + Red-teaming Prompt Injection.
