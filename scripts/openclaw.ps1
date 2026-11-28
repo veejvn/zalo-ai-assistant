@@ -7,12 +7,13 @@
     .\scripts\openclaw.ps1 models
     .\scripts\openclaw.ps1 pairing-list
     .\scripts\openclaw.ps1 pairing-approve -Code ABCD1234
+    .\scripts\openclaw.ps1 sync-group-allow
     .\scripts\openclaw.ps1 backup
     .\scripts\openclaw.ps1 restore -BackupFile .\infra\backups\openclaw-state-20261128-210000.tar.gz
 #>
 param(
     [Parameter(Position = 0, Mandatory = $true)]
-    [ValidateSet('up', 'down', 'restart', 'status', 'logs', 'probe', 'models', 'install-zalo', 'pairing-list', 'pairing-approve', 'backup', 'restore', 'cli')]
+    [ValidateSet('up', 'down', 'restart', 'status', 'logs', 'probe', 'models', 'install-zalo', 'pairing-list', 'pairing-approve', 'sync-group-allow', 'backup', 'restore', 'cli')]
     [string]$Action,
 
     [string]$Code,
@@ -78,6 +79,22 @@ try {
                 Write-Error "Vui long truyen -Code <MA_PAIRING>. Vi du: .\scripts\openclaw.ps1 pairing-approve -Code ABC123"
             }
             & docker exec $containerName node dist/index.js pairing approve zalo $Code
+        }
+        'sync-group-allow' {
+            $rawAllow = ''
+            foreach ($line in Get-Content (Join-Path $repoRoot '.env')) {
+                if ($line -match '^\s*ZALO_GROUP_ALLOW_FROM\s*=\s*(.*)$') {
+                    $rawAllow = $Matches[1].Trim().Trim('"').Trim("'")
+                    break
+                }
+            }
+            $ids = @($rawAllow -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('CHANGE_ME') })
+            $jsonArr = if ($ids.Count -eq 0) { '[]' } else { '[' + (($ids | ForEach-Object { '"' + ($_ -replace '"', '\"') + '"' }) -join ',') + ']' }
+            $b64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($jsonArr))
+            & docker exec $containerName sh -c "node dist/index.js config set --strict-json --replace channels.zalo.accounts.default.groupAllowFrom `$(echo $b64 | base64 -d)"
+            if ($LASTEXITCODE -eq 0) {
+                Write-Host "[PASS] Synced $($ids.Count) Zalo user ID(s) from .env to groupAllowFrom." -ForegroundColor Green
+            }
         }
         'backup' {
             Ensure-OpenClawVolume

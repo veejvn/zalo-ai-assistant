@@ -11,7 +11,7 @@
 - **Image & Runtime đang chạy:**
   - `ghcr.io/openclaw/openclaw@sha256:230afbdd8344310cac1e2d8e5dfad67315e82f3757692014310e77653639acb0` (`OpenClaw 2026.11.10 (6ea542f)`)
   - Plugin kênh Zalo: `@openclaw/zalo@2026.11.10` (`mode: polling`, `dm: pairing`, `groupPolicy: allowlist`, `mediaMaxMb: 5`)
-  - Model Gemini: `google/gemini-3.8-flash` (default), `google/gemini-3.5-flash-lite` (fallback#1), `google/gemini-2.5-flash` (fallback#2)
+  - Model Gemini: `google/gemini-3.5-flash-lite` (default, ~1.3s), `google/gemini-flash-lite-latest` (fallback#1, ~1.0s), `google/gemini-3.1-flash-lite` (fallback#2, ~1.8s) — đã gỡ `gemini-3.8-flash` (timeout > 20s) và `gemini-2.5-flash` (404).
 - **Lưu trữ OpenClaw (Hybrid Persistent Storage):**
   - `openclaw/workspace/` được **bind mount trực tiếp ra máy thật** (`D:\Code\agent\zalo-ai-assistant\openclaw\workspace`) cho `AGENTS.md`, `SOUL.md`, `skills/`, `MEMORY.md`, `USER.md`, `memory/*.md`.
   - `/home/node/.openclaw` (SQLite, `@openclaw/zalo`, `openclaw.json`, logs) dùng **External Docker Volume** `zalo-ai-assistant_openclaw_state` (`external: true` trên WSL2 ext4 — tránh lỗi `SQLite database is locked` trên NTFS `9p` và không bị xóa khi chạy `docker compose down -v`), kèm lệnh `.\scripts\openclaw.ps1 backup` / `restore` xuất ra `infra\backups\`.
@@ -61,6 +61,7 @@
    - `models list --provider google` → `google/gemini-3.8-flash`, `google/gemini-3.5-flash-lite`, `google/gemini-2.5-flash` (`Auth: yes`)
    - `channels status --probe` → `Zalo default: enabled, configured, running, mode:polling, dm:pairing, works`
 5. Chuyển kiến trúc lưu trữ sang **Hybrid Persistent Storage**: bind mount `openclaw/workspace/` trực tiếp ra máy thật `D:\`, giữ SQLite/plugin state trên external volume `zalo-ai-assistant_openclaw_state` (ext4 WSL2, `external: true`) và bổ sung `backup` / `restore` trong `scripts/openclaw.ps1` xuất ra `infra/backups/*.tar.gz`.
+6. Duyệt pairing thành công cho tài khoản Zalo chủ sở hữu (cấu hình `groupAllowFrom` qua `ZALO_GROUP_ALLOW_FROM` trong `.env`), benchmark độ trễ model thực tế và tối ưu model mặc định sang `google/gemini-3.5-flash-lite` (fallback `gemini-flash-lite-latest`, `gemini-3.1-flash-lite`).
 
 ---
 

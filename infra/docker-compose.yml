@@ -31,6 +31,7 @@ services:
       OPENCLAW_GATEWAY_TOKEN: ${OPENCLAW_GATEWAY_TOKEN}
       GEMINI_API_KEY: ${GEMINI_API_KEY}
       ZALO_BOT_TOKEN: ${ZALO_BOT_TOKEN}
+      ZALO_GROUP_ALLOW_FROM: ${ZALO_GROUP_ALLOW_FROM:-}
     volumes:
       - openclaw_state:/home/node/.openclaw
       - ../openclaw/workspace:/home/node/.openclaw/workspace
@@ -43,6 +44,7 @@ services:
         if [ ! -f /home/node/.openclaw/openclaw.json ]; then
           cp /etc/openclaw/openclaw.base.json5 /home/node/.openclaw/openclaw.json
         fi &&
+        node -e 'const fs=require("fs"),p="/home/node/.openclaw/openclaw.json";if(process.env.ZALO_GROUP_ALLOW_FROM!==undefined){const ids=process.env.ZALO_GROUP_ALLOW_FROM.split(",").map(s=>s.trim()).filter(s=>s&&!s.startsWith("CHANGE_ME"));const c=JSON.parse(fs.readFileSync(p,"utf8"));c.channels=c.channels||{};c.channels.zalo=c.channels.zalo||{};c.channels.zalo.accounts=c.channels.zalo.accounts||{};c.channels.zalo.accounts.default=c.channels.zalo.accounts.default||{};c.channels.zalo.accounts.default.groupAllowFrom=ids;fs.writeFileSync(p,JSON.stringify(c,null,2));}' &&
         exec node dist/index.js gateway --bind lan --port 18789
     healthcheck:
       test:
