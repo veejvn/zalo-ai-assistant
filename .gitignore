@@ -19,6 +19,7 @@ openclaw/config/openclaw.json
 openclaw/workspace/MEMORY.md
 openclaw/workspace/USER.md
 openclaw/workspace/memory/
+openclaw/workspace/media/
 *.sqlite
 *.sqlite-*
 *.db
