@@ -34,4 +34,4 @@
 
 ## Tài liệu Liên quan
 - Trước đó: [12-risks-and-limitations.md](./12-risks-and-limitations.md)
-- Tổng mục lục: [README.md](./README.md)
+- Tổng mục lục: [README.md](../README.md)

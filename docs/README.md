@@ -27,22 +27,22 @@
 
 ## 2. Mục lục Bộ Tài liệu
 
-### 2.1. Tài liệu Kiến trúc & Thiết kế (`docs/`)
+### 2.1. Tài liệu Kiến trúc & Thiết kế (`docs/design/`)
 | STT | Tài liệu | Nội dung chính |
 |---|---|---|
-| 01 | [01-project-overview.md](./01-project-overview.md) | Mục tiêu, tầm nhìn, bài toán, đối tượng sử dụng, phạm vi (In-Scope / Out-of-Scope) và 8 nguyên tắc kiến trúc. |
-| 02 | [02-requirements.md](./02-requirements.md) | Functional & Non-Functional Requirements, User Stories, Use Cases, Acceptance Criteria và phân ranh giới MVP vs Future. |
-| 03 | [03-system-architecture.md](./03-system-architecture.md) | Tổng quan kiến trúc phân lớp, trách nhiệm thành phần, luồng dữ liệu, luồng lỗi/retry và 4 sơ đồ Mermaid kiến trúc/luồng xử lý. |
-| 04 | [04-technology-stack.md](./04-technology-stack.md) | Phân tích stack công nghệ, ưu/nhược điểm, giải pháp thay thế, ước tính chi phí 3 kịch bản và danh mục công nghệ chưa cần ở MVP. |
-| 05 | [05-integration-design.md](./05-integration-design.md) | Thiết kế tích hợp Zalo Bot (`@openclaw/zalo`), Zalo OA (NestJS Adapter), OpenClaw HTTP/Hooks, Gemini API, n8n, Normalization & Media Handling. |
-| 06 | [06-agent-design.md](./06-agent-design.md) | Kiến trúc Single Agent + Skills/Tools, Memory Strategy, Session Isolation, Context Management, Prompt Injection Defense và thiết kế 6 Skills ban đầu. |
-| 07 | [07-data-design.md](./07-data-design.md) | Ranh giới dữ liệu OpenClaw vs PostgreSQL, Database ERD (Mermaid), thiết kế bảng chi tiết và Data Retention Policy. |
-| 08 | [08-security-and-privacy.md](./08-security-and-privacy.md) | Threat Model, quản lý Secrets, xác thực Webhook, cô lập User/Group, Sandbox Docker, bảo vệ Prompt Injection, Privacy & Cost Control. |
-| 09 | [09-deployment-and-devops.md](./09-deployment-and-devops.md) | Local Dev (Windows WSL2 + Docker), Production Single VPS, Docker Compose blueprint, Caddy, GitHub Actions, Backup/Restore & Monitoring. |
-| 10 | [10-development-roadmap.md](./10-development-roadmap.md) | Lộ trình 7 Phase (Phase 0–6), ưu tiên Zalo Bot MVP trước OA Adapter & n8n, Deliverables, Acceptance Criteria, DoD & Verification Gates. |
-| 11 | [11-testing-strategy.md](./11-testing-strategy.md) | Chiến lược kiểm thử Unit, Integration, E2E, Webhook, Agent Behavior, Security, Performance và Cost Testing. |
-| 12 | [12-risks-and-limitations.md](./12-risks-and-limitations.md) | Ma trận rủi ro, giới hạn API Zalo/OpenClaw/Gemini, rủi ro bảo mật/chi phí và bảng tổng hợp các điểm chưa xác minh. |
-| 13 | [13-glossary.md](./13-glossary.md) | Bảng giải thích thuật ngữ kỹ thuật (Agent Runtime, Skill, Tool, Session, Memory, Webhook, GMF, Idempotency, Grounding, v.v.). |
+| 01 | [01-project-overview.md](./design/01-project-overview.md) | Mục tiêu, tầm nhìn, bài toán, đối tượng sử dụng, phạm vi (In-Scope / Out-of-Scope) và 8 nguyên tắc kiến trúc. |
+| 02 | [02-requirements.md](./design/02-requirements.md) | Functional & Non-Functional Requirements, User Stories, Use Cases, Acceptance Criteria và phân ranh giới MVP vs Future. |
+| 03 | [03-system-architecture.md](./design/03-system-architecture.md) | Tổng quan kiến trúc phân lớp, trách nhiệm thành phần, luồng dữ liệu, luồng lỗi/retry và 4 sơ đồ Mermaid kiến trúc/luồng xử lý. |
+| 04 | [04-technology-stack.md](./design/04-technology-stack.md) | Phân tích stack công nghệ, ưu/nhược điểm, giải pháp thay thế, ước tính chi phí 3 kịch bản và danh mục công nghệ chưa cần ở MVP. |
+| 05 | [05-integration-design.md](./design/05-integration-design.md) | Thiết kế tích hợp Zalo Bot (`@openclaw/zalo`), Zalo OA (NestJS Adapter), OpenClaw HTTP/Hooks, Gemini API, n8n, Normalization & Media Handling. |
+| 06 | [06-agent-design.md](./design/06-agent-design.md) | Kiến trúc Single Agent + Skills/Tools, Memory Strategy, Session Isolation, Context Management, Prompt Injection Defense và thiết kế 6 Skills ban đầu. |
+| 07 | [07-data-design.md](./design/07-data-design.md) | Ranh giới dữ liệu OpenClaw vs PostgreSQL, Database ERD (Mermaid), thiết kế bảng chi tiết và Data Retention Policy. |
+| 08 | [08-security-and-privacy.md](./design/08-security-and-privacy.md) | Threat Model, quản lý Secrets, xác thực Webhook, cô lập User/Group, Sandbox Docker, bảo vệ Prompt Injection, Privacy & Cost Control. |
+| 09 | [09-deployment-and-devops.md](./design/09-deployment-and-devops.md) | Local Dev (Windows WSL2 + Docker), Production Single VPS, Docker Compose blueprint, Caddy, GitHub Actions, Backup/Restore & Monitoring. |
+| 10 | [10-development-roadmap.md](./design/10-development-roadmap.md) | Lộ trình 7 Phase (Phase 0–6), ưu tiên Zalo Bot MVP trước OA Adapter & n8n, Deliverables, Acceptance Criteria, DoD & Verification Gates. |
+| 11 | [11-testing-strategy.md](./design/11-testing-strategy.md) | Chiến lược kiểm thử Unit, Integration, E2E, Webhook, Agent Behavior, Security, Performance và Cost Testing. |
+| 12 | [12-risks-and-limitations.md](./design/12-risks-and-limitations.md) | Ma trận rủi ro, giới hạn API Zalo/OpenClaw/Gemini, rủi ro bảo mật/chi phí và bảng tổng hợp các điểm chưa xác minh. |
+| 13 | [13-glossary.md](./design/13-glossary.md) | Bảng giải thích thuật ngữ kỹ thuật (Agent Runtime, Skill, Tool, Session, Memory, Webhook, GMF, Idempotency, Grounding, v.v.). |
 
 ### 2.2. Architecture Decision Records (`docs/adr/`)
 | Mã ADR | Tài liệu | Trạng thái | Tóm tắt quyết định |
@@ -52,6 +52,12 @@
 | ADR-002 | [ADR-002-llm-provider.md](./adr/ADR-002-llm-provider.md) | `Accepted (Benchmark Pending)` | Chọn Google Gemini API (Paid Tier cho Prod) với chiến lược Model Tiering. |
 | ADR-003 | [ADR-003-zalo-integration.md](./adr/ADR-003-zalo-integration.md) | `Partially Accepted` | Tách 2 kênh: `@openclaw/zalo` (Zalo Bot) và NestJS Adapter (Zalo OA); loại trừ `@openclaw/zalouser`. |
 | ADR-004 | [ADR-004-deployment-architecture.md](./adr/ADR-004-deployment-architecture.md) | `Proposed` | Single VPS + Docker Compose + Caddy + GitHub Actions; Local dev trên Windows WSL2. |
+
+### 2.3. Kiểm thử Thực thi Theo Phase (`docs/testing/`)
+| Giai đoạn | Tài liệu | Nội dung chính |
+|---|---|---|
+| Index | [testing/README.md](./testing/README.md) | Mục lục bộ kiểm thử thực thi và liên kết tới chiến lược kiểm thử tổng thể. |
+| Phase 2 | [phase2-test-suite.md](./testing/phase2-test-suite.md) | 18 Golden Prompts cho 6 Skills, kiểm tra nhóm chat Zalo Bot và 6 kịch bản Red-Teaming (`SEC-01` → `SEC-06`). |
 
 ---
 

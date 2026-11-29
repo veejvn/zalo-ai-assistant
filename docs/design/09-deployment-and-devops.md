@@ -193,4 +193,4 @@ Caddy tự động cấp và gia hạn chứng chỉ TLS qua Let's Encrypt/ZeroS
 ## Tài liệu Liên quan
 - Trước đó: [08-security-and-privacy.md](./08-security-and-privacy.md)
 - Tiếp theo: [10-development-roadmap.md](./10-development-roadmap.md)
-- Quyết định triển khai: [ADR-004-deployment-architecture.md](./adr/ADR-004-deployment-architecture.md)
+- Quyết định triển khai: [ADR-004-deployment-architecture.md](../adr/ADR-004-deployment-architecture.md)

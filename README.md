@@ -10,7 +10,10 @@ Trợ lý AI đa năng hoạt động trực tiếp trên **Zalo Bot** và **Zal
 
 ```text
 zalo-ai-assistant/
-├── docs/                       # Bộ tài liệu kiến trúc, tích hợp, bảo mật, lộ trình & ADR (19 files)
+├── docs/                       # Bộ tài liệu kỹ thuật
+│   ├── design/                 # Kiến trúc & thiết kế cốt lõi (01–13)
+│   ├── adr/                    # Architecture Decision Records
+│   └── testing/                # Bộ kiểm thử & verification gates theo Phase
 ├── openclaw/                   # Cấu hình & Skills cho OpenClaw (Phase 1–2)
 │   └── workspace/skills/       # Nơi đặt 6 Skills chuẩn SKILL.md (Phase 2)
 ├── apps/
@@ -67,5 +70,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-phase0.ps1
 ## Tài liệu Kỹ thuật
 
 - Tổng mục lục & Checklist xác minh trước khi coding: [docs/README.md](./docs/README.md)
-- Lộ trình 7 Phase: [docs/10-development-roadmap.md](./docs/10-development-roadmap.md)
+- Lộ trình 7 Phase: [docs/design/10-development-roadmap.md](./docs/design/10-development-roadmap.md)
 - Các quyết định kiến trúc (ADR): [docs/adr/README.md](./docs/adr/README.md)
+- Bộ kiểm thử theo Phase: [docs/testing/README.md](./docs/testing/README.md)

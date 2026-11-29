@@ -29,4 +29,4 @@ Thư mục này lưu trữ các **Quyết định Kiến trúc Quan trọng (Arc
 
 ## Tài liệu Liên quan
 - Tổng mục lục bộ tài liệu: [../README.md](../README.md)
-- Kiến trúc hệ thống: [../03-system-architecture.md](../03-system-architecture.md)
+- Kiến trúc hệ thống: [../design/03-system-architecture.md](../design/03-system-architecture.md)

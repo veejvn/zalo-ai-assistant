@@ -7,4 +7,4 @@ Thư mục này lưu trữ cấu hình hạ tầng theo từng giai đoạn tri�
 - `docker-compose.yml` *(Phase 1+)*: Sẽ được tạo ở Phase 1 với Docker Compose profiles (`core`, `oa`, `automation`, `queue`).
 - `Caddyfile` *(Phase 3/5)*: Cấu hình Reverse Proxy & Automatic HTTPS cho Production VPS.
 
-> Tham khảo chi tiết: [../docs/09-deployment-and-devops.md](../docs/09-deployment-and-devops.md)
+> Tham khảo chi tiết: [../docs/design/09-deployment-and-devops.md](../docs/design/09-deployment-and-devops.md)

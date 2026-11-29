@@ -1,7 +1,7 @@
 # 04. Stack Công nghệ & Chi phí (Technology Stack)
 
 > **Trạng thái tài liệu:** Phân tích lựa chọn công nghệ và ước tính chi phí tham chiếu (`2026-11-28`).  
-> Mọi quyết định trọng yếu được ghi nhận chính thức tại thư mục [docs/adr/](./adr/README.md).
+> Mọi quyết định trọng yếu được ghi nhận chính thức tại thư mục [docs/adr/](../adr/README.md).
 
 ---
 
@@ -26,19 +26,19 @@
 ## 2. Phân tích Chi tiết Từng Công nghệ
 
 ### 2.1. Agent Runtime: OpenClaw
-- **Lý do lựa chọn:** Đáp ứng sẵn toàn bộ lõi của một AI Assistant (Gateway, Channel Plugin cho Zalo Bot, hệ thống `SKILL.md`, file-first memory `MEMORY.md` + SQLite hybrid search BM25/vector, Session isolation `dmScope`, và bảo mật chống prompt injection). Xem [ADR-001](./adr/ADR-001-agent-runtime.md).
+- **Lý do lựa chọn:** Đáp ứng sẵn toàn bộ lõi của một AI Assistant (Gateway, Channel Plugin cho Zalo Bot, hệ thống `SKILL.md`, file-first memory `MEMORY.md` + SQLite hybrid search BM25/vector, Session isolation `dmScope`, và bảo mật chống prompt injection). Xem [ADR-001](../adr/ADR-001-agent-runtime.md).
 - **Ưu điểm:** Giảm mạnh thời gian ra MVP; kiến trúc file-first dễ kiểm soát và backup; hỗ trợ sẵn `/v1/responses`, `/v1/chat/completions` và `/hooks/*` để nối với NestJS/n8n.
 - **Nhược điểm:** Plugin `@openclaw/zalo` đang ở trạng thái *Experimental*; phụ thuộc tốc độ phát triển và thay đổi cấu hình của upstream OpenClaw.
 - **Giải pháp thay thế:** Tự xây bằng LangChain/LangGraph/Vercel AI SDK (tốn nhiều công sức làm memory, session, channel adapter); Dify/Coze (kém linh hoạt khi tùy biến code và tích hợp sâu Zalo OA).
 
 ### 2.2. LLM Provider: Google Gemini API
-- **Lý do lựa chọn:** Hỗ trợ native multimodal (ảnh, PDF, audio, video) trên context window **1M tokens**, tích hợp sẵn **Google Search Grounding** và **URL Context** không cần mua search API rời, chi phí dòng Flash rất cạnh tranh và OpenClaw có plugin `google` chính thức. Xem [ADR-002](./adr/ADR-002-llm-provider.md).
+- **Lý do lựa chọn:** Hỗ trợ native multimodal (ảnh, PDF, audio, video) trên context window **1M tokens**, tích hợp sẵn **Google Search Grounding** và **URL Context** không cần mua search API rời, chi phí dòng Flash rất cạnh tranh và OpenClaw có plugin `google` chính thức. Xem [ADR-002](../adr/ADR-002-llm-provider.md).
 - **Ưu điểm:** Xử lý tiếng Việt tốt; Files API hỗ trợ tối đa 2 GB/file (TTL 48h); có Paid Tier đảm bảo không dùng dữ liệu prompt để huấn luyện mô hình chung.
 - **Nhược điểm:** Giá output token của các model suy luận Gemini 4 bao gồm *thinking tokens* có thể làm chi phí tăng nếu không cấu hình giới hạn hoặc định tuyến theo tầng model; Free Tier giới hạn thấp và có điều khoản sử dụng dữ liệu.
 - **Giải pháp thay thế:** OpenAI API (GPT-4o / GPT-5 series), Anthropic Claude API (giá cao hơn và thiếu Search Grounding tích hợp chi phí thấp tương đương ở thời điểm thiết kế).
 
 ### 2.3. Zalo Integration: `@openclaw/zalo` (Bot) + NestJS (OA)
-- **Lý do lựa chọn:** OpenClaw đã có sẵn `@openclaw/zalo` cho Zalo Bot (`CONFIRMED`), giúp triển khai Phase 1 ngay không cần viết code tích hợp kênh. Ngược lại, Zalo OA có OAuth v4 (25h access / single-use 3-month refresh), xác thực `X-ZEvent-Signature` từ `rawBody`, giới hạn 2s phản hồi webhook, cửa sổ CS 48h và nhóm GMF — cần một backend có kiểm soát chặt chẽ là **NestJS** đóng vai trò Adapter. Xem [ADR-003](./adr/ADR-003-zalo-integration.md).
+- **Lý do lựa chọn:** OpenClaw đã có sẵn `@openclaw/zalo` cho Zalo Bot (`CONFIRMED`), giúp triển khai Phase 1 ngay không cần viết code tích hợp kênh. Ngược lại, Zalo OA có OAuth v4 (25h access / single-use 3-month refresh), xác thực `X-ZEvent-Signature` từ `rawBody`, giới hạn 2s phản hồi webhook, cửa sổ CS 48h và nhóm GMF — cần một backend có kiểm soát chặt chẽ là **NestJS** đóng vai trò Adapter. Xem [ADR-003](../adr/ADR-003-zalo-integration.md).
 - **Ưu điểm:** Tách bạch rõ phần chuẩn của OpenClaw và phần nghiệp vụ đặc thù của Zalo OA; NestJS hỗ trợ sẵn `rawBody: true`, `@nestjs/throttler`, `@nestjs/axios`, `@nestjs/bullmq`.
 - **Nhược điểm:** Phải duy trì thêm 1 service TypeScript ở Phase 3.
 
@@ -52,7 +52,7 @@
 - **Redis + BullMQ:** **Không dùng ở MVP.** Chỉ kích hoạt khi Phase 3/5 xuất hiện lưu lượng webhook đồng thời cao cần hàng đợi tách riêng khỏi tiến trình NestJS hoặc cần chạy n8n Queue Mode.
 
 ### 2.6. Hạ tầng: Docker Compose + Caddy + GitHub Actions trên Single VPS
-- **Lý do lựa chọn:** Gọn nhẹ, chi phí thấp, dễ sao lưu và phục hồi nhanh trên 1 VPS. Caddy tự động cấp/gia hạn chứng chỉ SSL không cần cấu hình Certbot phức tạp như Nginx. Xem [ADR-004](./adr/ADR-004-deployment-architecture.md).
+- **Lý do lựa chọn:** Gọn nhẹ, chi phí thấp, dễ sao lưu và phục hồi nhanh trên 1 VPS. Caddy tự động cấp/gia hạn chứng chỉ SSL không cần cấu hình Certbot phức tạp như Nginx. Xem [ADR-004](../adr/ADR-004-deployment-architecture.md).
 
 ---
 
@@ -97,4 +97,4 @@
 ## Tài liệu Liên quan
 - Trước đó: [03-system-architecture.md](./03-system-architecture.md)
 - Tiếp theo: [05-integration-design.md](./05-integration-design.md)
-- Quyết định kiến trúc: [ADR-001](./adr/ADR-001-agent-runtime.md), [ADR-002](./adr/ADR-002-llm-provider.md), [ADR-003](./adr/ADR-003-zalo-integration.md), [ADR-004](./adr/ADR-004-deployment-architecture.md)
+- Quyết định kiến trúc: [ADR-001](../adr/ADR-001-agent-runtime.md), [ADR-002](../adr/ADR-002-llm-provider.md), [ADR-003](../adr/ADR-003-zalo-integration.md), [ADR-004](../adr/ADR-004-deployment-architecture.md)

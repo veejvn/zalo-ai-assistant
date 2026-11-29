@@ -5,6 +5,7 @@
     .\scripts\openclaw.ps1 up
     .\scripts\openclaw.ps1 probe
     .\scripts\openclaw.ps1 models
+    .\scripts\openclaw.ps1 skills
     .\scripts\openclaw.ps1 pairing-list
     .\scripts\openclaw.ps1 pairing-approve -Code ABCD1234
     .\scripts\openclaw.ps1 sync-group-allow
@@ -13,7 +14,7 @@
 #>
 param(
     [Parameter(Position = 0, Mandatory = $true)]
-    [ValidateSet('up', 'down', 'restart', 'status', 'logs', 'probe', 'models', 'install-zalo', 'pairing-list', 'pairing-approve', 'sync-group-allow', 'backup', 'restore', 'cli')]
+    [ValidateSet('up', 'down', 'restart', 'status', 'logs', 'probe', 'models', 'skills', 'install-zalo', 'pairing-list', 'pairing-approve', 'sync-group-allow', 'backup', 'restore', 'cli')]
     [string]$Action,
 
     [string]$Code,
@@ -67,6 +68,12 @@ try {
         }
         'models' {
             & docker exec $containerName node dist/index.js models list --provider google
+        }
+        'skills' {
+            & docker exec $containerName node dist/index.js skills list
+            if ($LASTEXITCODE -eq 0) {
+                & docker exec $containerName node dist/index.js skills check
+            }
         }
         'install-zalo' {
             & docker exec $containerName node dist/index.js plugins install npm:@openclaw/zalo

@@ -6,4 +6,4 @@ Thư mục này dành cho cấu hình và mở rộng **OpenClaw** từ Phase 1 
 - `workspace/` *(Phase 1–2)*: Chứa `AGENTS.md`, `SOUL.md` và thư mục `skills/` cho 6 Skills chuẩn `SKILL.md`.
 - `state/` *(Runtime)*: Dữ liệu SQLite, session transcripts và `MEMORY.md` / `memory/*.md` cá nhân được mount qua Docker volume và **đã bị `.gitignore` chặn tuyệt đối**.
 
-> Tham khảo chi tiết: [../docs/06-agent-design.md](../docs/06-agent-design.md)
+> Tham khảo chi tiết: [../docs/design/06-agent-design.md](../docs/design/06-agent-design.md)

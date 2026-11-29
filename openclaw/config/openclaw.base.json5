@@ -34,5 +34,31 @@
         }
       }
     }
+  },
+  "tools": {
+    "deny": [
+      "group:runtime",
+      "browser",
+      "nodes",
+      "canvas",
+      "gateway",
+      "cron"
+    ],
+    "web": {
+      "search": {
+        "provider": "gemini"
+      }
+    }
+  },
+  "plugins": {
+    "entries": {
+      "google": {
+        "config": {
+          "webSearch": {
+            "model": "gemini-3.5-flash-lite"
+          }
+        }
+      }
+    }
   }
 }

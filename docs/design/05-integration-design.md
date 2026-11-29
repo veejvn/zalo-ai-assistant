@@ -226,4 +226,4 @@ Nguyên tắc #5: **n8n xử lý workflow tự động hóa, không thay thế O
 ## Tài liệu Liên quan
 - Trước đó: [04-technology-stack.md](./04-technology-stack.md)
 - Tiếp theo: [06-agent-design.md](./06-agent-design.md)
-- Quyết định tích hợp: [ADR-003-zalo-integration.md](./adr/ADR-003-zalo-integration.md)
+- Quyết định tích hợp: [ADR-003-zalo-integration.md](../adr/ADR-003-zalo-integration.md)

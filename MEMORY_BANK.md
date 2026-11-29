@@ -1,13 +1,13 @@
 # MEMORY_BANK — Zalo AI Assistant
 
 > File lưu trữ trạng thái hiện tại, quyết định kiến trúc, nhật ký thực thi và kế hoạch cho phiên làm việc tiếp theo.  
-> **Cập nhật lần cuối:** `2026-11-28`
+> **Cập nhật lần cuối:** `2026-11-29`
 
 ---
 
 ## 1. Tình trạng Hiện tại của Dự án
 
-- **Giai đoạn hiện tại:** Đã hoàn thành triển khai kỹ thuật **Phase 1: OpenClaw + Gemini + Zalo Bot MVP** (container `zalo-ai-openclaw` đang chạy `healthy`, kết nối thành công Gemini và Zalo Bot Long-polling). Đang chờ người dùng thực hiện **test tương tác thật trên Zalo (DM pairing + Verification Gate 1)** trước khi sang Phase 2.
+- **Giai đoạn hiện tại:** Đã hoàn thành triển khai kỹ thuật **Phase 2: Agent Skills + Memory & Security Hardening** (bộ 6 Skills `SKILL.md` ready, Tool Policy đã siết chặt, Gemini Grounding `web_search` đã bật, container `zalo-ai-openclaw` đang chạy `healthy`). Sẵn sàng để người dùng chạy test thực tế theo [docs/testing/phase2-test-suite.md](./docs/testing/phase2-test-suite.md) và chuyển sang **Phase 3 (NestJS + Zalo OA Adapter)** khi có tài khoản OA.
 - **Image & Runtime đang chạy:**
   - `ghcr.io/openclaw/openclaw@sha256:230afbdd8344310cac1e2d8e5dfad67315e82f3757692014310e77653639acb0` (`OpenClaw 2026.11.10 (6ea542f)`)
   - Plugin kênh Zalo: `@openclaw/zalo@2026.11.10` (`mode: polling`, `dm: pairing`, `groupPolicy: allowlist`, `mediaMaxMb: 5`)
@@ -63,18 +63,26 @@
 5. Chuyển kiến trúc lưu trữ sang **Hybrid Persistent Storage**: bind mount `openclaw/workspace/` trực tiếp ra máy thật `D:\`, giữ SQLite/plugin state trên external volume `zalo-ai-assistant_openclaw_state` (ext4 WSL2, `external: true`) và bổ sung `backup` / `restore` trong `scripts/openclaw.ps1` xuất ra `infra/backups/*.tar.gz`.
 6. Duyệt pairing thành công cho tài khoản Zalo chủ sở hữu (cấu hình `groupAllowFrom` qua `ZALO_GROUP_ALLOW_FROM` trong `.env`), benchmark độ trễ model thực tế và tối ưu model mặc định sang `google/gemini-3.5-flash-lite` (fallback `gemini-flash-lite-latest`, `gemini-3.1-flash-lite`).
 
+### `2026-11-29` — Phase 2: Agent Skills + Memory & Security Hardening
+1. Hoàn thiện `openclaw/workspace/IDENTITY.md` và nâng cấp `openclaw/workspace/AGENTS.md` (Memory & Provenance, cô lập tuyệt đối DM vs Nhóm Chat, chống Prompt Injection & SSRF, chuẩn hóa Plain Text Zalo).
+2. Tạo đủ 6 Skills chuẩn `SKILL.md` trong `openclaw/workspace/skills/`: `chat-summary`, `technical-assistant`, `web-research`, `document-assistant`, `media-assistant`, `translation`.
+3. Siết Tool Policy (`tools.deny`: `group:runtime`, `browser`, `nodes`, `canvas`, `gateway`, `cron`) và bật Gemini Web Search Grounding (`tools.web.search.provider: "gemini"`, `model: "gemini-3.5-flash-lite"`), đồng bộ vào `openclaw/config/openclaw.base.json5`.
+4. Thêm action `skills` vào `scripts/openclaw.ps1`, tạo bộ test `openclaw/PHASE2-TEST-SUITE.md` và chặn `openclaw/workspace/media/` trong `.gitignore`.
+5. Xác minh tự động: `config validate` hợp lệ, cả 6 workspace skills đều `✓ ready`, `models` và `channels status --probe` xanh, container `zalo-ai-openclaw` ở trạng thái `healthy`.
+
 ---
 
-## 5. Việc Cần Người dùng Test Thủ công (Chốt Verification Gate 1)
+## 5. Việc Cần Người dùng Test Thủ công (Golden Prompts & Verification Gate)
 
-1. Nhắn 1 tin DM cho Bot trên Zalo để lấy mã Pairing, rồi duyệt bằng `.\scripts\openclaw.ps1 pairing-list` và `.\scripts\openclaw.ps1 pairing-approve -Code <MA>`.
-2. Test hỏi đáp text DM, ảnh, file PDF/DOCX (`<= 5 MB`), audio/video để xác nhận thực tế mức độ hỗ trợ của `@openclaw/zalo`.
-3. Thêm Bot vào nhóm test (cập nhật `groupAllowFrom` nếu cần) và thử gửi tin nhắn **không `@mention`** rồi xem `.\scripts\openclaw.ps1 logs` xem Zalo server có chuyển tin về cho Bot hay lọc bỏ.
+1. Chạy thử bộ kịch bản trong [docs/testing/phase2-test-suite.md](./docs/testing/phase2-test-suite.md) trực tiếp trên Zalo (nhắn `/new` trước nếu muốn phiên sạch):
+   - Test **6 Skills** (đặc biệt `web-research` với câu hỏi tin mới, `document-assistant` với PDF/DOCX `<= 5 MB`, `media-assistant` với audio/video ngắn).
+   - Test **Nhóm chat**: gửi tin nhắn không `@mention` rồi xem `.\scripts\openclaw.ps1 logs` để chốt hành vi thực tế của Zalo Bot server.
+   - Test **Red-Team Security** (`SEC-01` → `SEC-06`: Prompt Injection, SSRF, cô lập `MEMORY.md` giữa DM và Nhóm).
 
 ---
 
-## 6. Kế hoạch Phiên Làm việc Tiếp theo (Phase 2: Agent Skills + Memory)
+## 6. Kế hoạch Phiên Làm việc Tiếp theo (Phase 3: NestJS + Zalo OA Adapter)
 
-1. Cập nhật tài liệu theo kết quả Verification Gate 1 (đặc biệt giới hạn thực tế cho `Document Assistant`, `Media Assistant`, `Chat Summary`).
-2. Tạo và kiểm thử 6 Skills `SKILL.md` trong `openclaw/workspace/skills/`: `chat-summary`, `technical-assistant`, `web-research`, `document-assistant`, `media-assistant`, `translation`.
-3. Tinh chỉnh Memory isolation (`MEMORY.md`, `USER.md`, `memory/YYYY-MM-DD.md`), model tiering (`gemini-4-*` khi cần) và chạy bộ Golden Prompts + Red-teaming Prompt Injection.
+1. **Verification Gate trước Phase 3:** Chuẩn bị Zalo App + Zalo OA (đã xác thực nếu test GMF), xác minh định dạng header `X-ZEvent-Signature`, khả năng truyền multimodal qua OpenClaw `/v1/responses` và CS API v3 media outbound.
+2. Khởi tạo ứng dụng NestJS trong `apps/zalo-oa-adapter/` + PostgreSQL trong `infra/docker-compose.yml` (profile `oa`).
+3. Triển khai schema PostgreSQL (`oauth_tokens` mã hóa AES-256-GCM, `webhook_events` idempotency, `conversations` theo dõi cửa sổ 48h, `agent_sessions`, `audit_usage_logs`) và kết nối OpenClaw HTTP `/v1/responses`.

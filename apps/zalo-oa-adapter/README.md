@@ -12,4 +12,4 @@ Thư mục này dành cho ứng dụng **NestJS (TypeScript)** triển khai ở 
 - Xác nhận khả năng truyền multimodal attachment qua OpenClaw HTTP API tới provider `google`.
 - Xác nhận khả năng gửi outbound media qua Zalo OA CS API v3 và gói/hạn mức OA + GMF thực tế.
 
-> Tham khảo chi tiết: [../../docs/05-integration-design.md](../../docs/05-integration-design.md), [../../docs/07-data-design.md](../../docs/07-data-design.md)
+> Tham khảo chi tiết: [../../docs/design/05-integration-design.md](../../docs/design/05-integration-design.md), [../../docs/design/07-data-design.md](../../docs/design/07-data-design.md)
