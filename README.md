@@ -1,8 +1,8 @@
 # Zalo AI Assistant
 
-Trợ lý AI đa năng hoạt động trực tiếp trên **Zalo Bot** và **Zalo Official Account (OA)**, sử dụng **OpenClaw** làm Agent Runtime trung tâm, **Google Gemini API** làm mô hình ngôn ngữ/đa phương thức, **NestJS** làm Adapter cho Zalo OA và **n8n** cho tự động hóa workflow.
+Trợ lý AI đa năng hoạt động trực tiếp trên **Zalo Bot**, sử dụng **OpenClaw** làm Agent Runtime trung tâm, **Google Gemini API** làm mô hình ngôn ngữ/đa phương thức và **n8n + PostgreSQL** cho tự động hóa workflow (kèm module tùy chọn **NestJS Zalo OA Adapter** nếu mở rộng cho doanh nghiệp sau này).
 
-> **Trạng thái hiện tại:** Đã hoàn tất bộ tài liệu **Documentation-First** (`docs/`) và thiết lập nền tảng **Phase 0 (Project Foundation)**. Chưa triển khai source code runtime.
+> **Trạng thái hiện tại (`2026-11-29`):** Đã hoàn tất **Phase 0**, **Phase 1 (Zalo Bot MVP)**, **Phase 2 (7 Skills & Hardening)** và đang triển khai **Phase 3 (n8n Automation & PostgreSQL)**. Module Zalo OA (`apps/zalo-oa-adapter/`) được đánh dấu **Deferred / Optional**.
 
 ---
 
@@ -15,12 +15,13 @@ zalo-ai-assistant/
 │   ├── adr/                    # Architecture Decision Records
 │   └── testing/                # Bộ kiểm thử & verification gates theo Phase
 ├── openclaw/                   # Cấu hình & Skills cho OpenClaw (Phase 1–2)
-│   └── workspace/skills/       # Nơi đặt 6 Skills chuẩn SKILL.md (Phase 2)
+│   └── workspace/skills/       # Nơi đặt Skills chuẩn SKILL.md (Phase 2–3)
 ├── apps/
-│   └── zalo-oa-adapter/        # NestJS Adapter cho Zalo OA (Phase 3)
-├── infra/                      # Docker Compose, Caddy, cấu hình mẫu WSL2 & n8n (Phase 1–5)
+│   └── zalo-oa-adapter/        # [Optional / Deferred] NestJS Adapter cho Zalo OA doanh nghiệp
+├── infra/                      # Docker Compose, Caddy, cấu hình mẫu WSL2 & n8n (Phase 1–4)
 │   ├── wsl/                    # Mẫu .wslconfig cho Windows WSL2
-│   └── n8n/                    # Workflows mẫu (Phase 4)
+│   ├── postgres/               # Script khởi tạo schema PostgreSQL cho n8n (Phase 3)
+│   └── n8n/                    # Workflows mẫu & hướng dẫn kết nối OpenClaw <-> n8n (Phase 3)
 ├── scripts/                    # Scripts PowerShell hỗ trợ kiểm tra & vận hành
 ├── .env.example                # Mẫu biến môi trường theo từng Phase
 ├── .gitignore                  # Chặn commit secrets, runtime state, build artifacts

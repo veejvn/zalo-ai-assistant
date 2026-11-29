@@ -6,6 +6,16 @@
       "token": "${OPENCLAW_GATEWAY_TOKEN}"
     }
   },
+  "hooks": {
+    "enabled": true,
+    "path": "/hooks",
+    "token": "${OPENCLAW_HOOKS_TOKEN}",
+    "defaultSessionKey": "hook:n8n",
+    "allowRequestSessionKey": false,
+    "allowedAgentIds": [
+      "main"
+    ]
+  },
   "session": {
     "dmScope": "per-account-channel-peer"
   },

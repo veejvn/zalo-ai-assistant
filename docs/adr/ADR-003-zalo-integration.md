@@ -1,9 +1,12 @@
 # ADR-003: Chiến lược Tích hợp Hai kênh Zalo Bot và Zalo OA
 
-- **Status:** `Partially Accepted — Pending Pre-Coding Sandbox Verification` (`2026-11-28`)
+- **Status:** `Accepted (Zalo Bot Active; Zalo OA Deferred as Optional Enterprise Module)` *(Cập nhật `2026-11-29`)*
 - **Tham chiếu xác minh:** `https://docs.openclaw.ai/`, `https://bot.zaloplatforms.com/`, `https://developers.zalo.me/`, `https://oa.zalo.me/`, `https://docs.nestjs.com/`
 
-> **Lưu ý về Trạng thái:** Nguyên lý tách 2 kênh và loại trừ `@openclaw/zalouser` đã được **Accepted** (`CONFIRMED`). Các chi tiết kỹ thuật liên quan đến hỗ trợ file/video trên `@openclaw/zalo`, tin nhắn không mention trong nhóm Zalo Bot, định dạng prefix header `X-ZEvent-Signature` và multimodal forwarding qua OpenClaw `/v1/responses` vẫn đang ở trạng thái `PARTIALLY CONFIRMED` và **bắt buộc kiểm chứng trên sandbox trước khi coding từng Phase tương ứng**.
+> **Lưu ý về Trạng thái (`2026-11-29`):**
+> - **Zalo Bot (`@openclaw/zalo@2026.11.10`)**: Đã kiểm chứng thực tế và chọn làm kênh giao tiếp chính. Chỉ hỗ trợ `text`, `image` (`<= 5 MB`), `sticker`; `PDF`/`DOCX`/`audio`/`video` trả `message.unsupported.received` (`NOT SUPPORTED` trực tiếp qua Zalo Bot).
+> - **Zalo OA (`NestJS Adapter`)**: **Tạm hoãn (`Deferred / Optional`)** vì dự án cá nhân không sở hữu Zalo Official Account doanh nghiệp. Nhu cầu xử lý tài liệu PDF/DOCX và tác vụ tự động theo lịch sẽ được bù đắp qua **Phase 3 (n8n Automation + OpenClaw `/hooks/agent`)**.
+> - Loại trừ `@openclaw/zalouser`: `Accepted` (không tự động hóa tài khoản Zalo cá nhân).
 
 ---
 

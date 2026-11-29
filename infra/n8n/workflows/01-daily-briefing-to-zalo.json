@@ -1,0 +1,138 @@
+{
+  "name": "01 - Daily Briefing to Zalo DM (via OpenClaw Hooks)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-01",
+      "name": "Manual Trigger (Test)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        200,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger-01",
+      "name": "Daily 08:00 (Asia/Ho_Chi_Minh)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-zalo-id",
+              "name": "zalo_user_id",
+              "value": "<YOUR_ZALO_USER_ID>",
+              "type": "string"
+            },
+            {
+              "id": "assign-prompt",
+              "name": "prompt",
+              "value": "Hãy soạn một bản tin chào buổi sáng ngắn gọn bằng tiếng Việt (tối đa 8 dòng, plain text tuyệt đối không dùng dấu * hay #): 1) Lời chào ngày mới; 2) Tóm tắt ngắn thời tiết hoặc tin tức công nghệ nổi bật hôm nay nếu có thể tra cứu; 3) Gợi ý 3 đầu việc ưu tiên hiệu quả trong ngày.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config-01",
+      "name": "Config Target & Prompt",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://openclaw-gateway:18789/hooks/agent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message: $json.prompt, name: 'n8n-daily-briefing', agentId: 'main', deliver: true, channel: 'zalo', to: $json.zalo_user_id, accountId: 'default' }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "http-openclaw-01",
+      "name": "OpenClaw Hooks (/hooks/agent)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "OpenClaw Hooks Bearer"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger (Test)": {
+      "main": [
+        [
+          {
+            "node": "Config Target & Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily 08:00 (Asia/Ho_Chi_Minh)": {
+      "main": [
+        [
+          {
+            "node": "Config Target & Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config Target & Prompt": {
+      "main": [
+        [
+          {
+            "node": "OpenClaw Hooks (/hooks/agent)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  "tags": [
+    {
+      "name": "zalo-ai-assistant"
+    }
+  ]
+}

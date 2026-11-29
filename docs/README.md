@@ -1,7 +1,7 @@
 # Bộ Tài liệu Kỹ thuật – Zalo AI Assistant (Documentation-First)
 
-> **Trạng thái dự án:** Giai đoạn thiết kế & tài liệu hóa (`Documentation-First`). **Chưa triển khai source code.**  
-> **Thời điểm kiểm tra tài liệu bên thứ ba:** `2026-11-28`  
+> **Trạng thái dự án:** Đã hoàn tất Phase 0–2 trên Zalo Bot (`@openclaw/zalo`); đang triển khai **Phase 3 (n8n Automation & PostgreSQL)**. Module **NestJS Zalo OA Adapter** được hoãn sang trạng thái **Tùy chọn (Deferred / Optional)** cho nhu cầu doanh nghiệp.  
+> **Thời điểm rà soát gần nhất:** `2026-11-29`  
 > **Đối tượng sử dụng tài liệu:** Kiến trúc sư phần mềm, Kỹ sư phát triển, DevOps và **AI Coding Agents** trong các Phase triển khai tiếp theo.
 
 ---
@@ -39,7 +39,7 @@
 | 07 | [07-data-design.md](./design/07-data-design.md) | Ranh giới dữ liệu OpenClaw vs PostgreSQL, Database ERD (Mermaid), thiết kế bảng chi tiết và Data Retention Policy. |
 | 08 | [08-security-and-privacy.md](./design/08-security-and-privacy.md) | Threat Model, quản lý Secrets, xác thực Webhook, cô lập User/Group, Sandbox Docker, bảo vệ Prompt Injection, Privacy & Cost Control. |
 | 09 | [09-deployment-and-devops.md](./design/09-deployment-and-devops.md) | Local Dev (Windows WSL2 + Docker), Production Single VPS, Docker Compose blueprint, Caddy, GitHub Actions, Backup/Restore & Monitoring. |
-| 10 | [10-development-roadmap.md](./design/10-development-roadmap.md) | Lộ trình 7 Phase (Phase 0–6), ưu tiên Zalo Bot MVP trước OA Adapter & n8n, Deliverables, Acceptance Criteria, DoD & Verification Gates. |
+| 10 | [10-development-roadmap.md](./design/10-development-roadmap.md) | Lộ trình triển khai mới (Phase 0–5: ưu tiên Zalo Bot + n8n Automation, Zalo OA Adapter đặt ở trạng thái Optional/Deferred), Deliverables & Verification Gates. |
 | 11 | [11-testing-strategy.md](./design/11-testing-strategy.md) | Chiến lược kiểm thử Unit, Integration, E2E, Webhook, Agent Behavior, Security, Performance và Cost Testing. |
 | 12 | [12-risks-and-limitations.md](./design/12-risks-and-limitations.md) | Ma trận rủi ro, giới hạn API Zalo/OpenClaw/Gemini, rủi ro bảo mật/chi phí và bảng tổng hợp các điểm chưa xác minh. |
 | 13 | [13-glossary.md](./design/13-glossary.md) | Bảng giải thích thuật ngữ kỹ thuật (Agent Runtime, Skill, Tool, Session, Memory, Webhook, GMF, Idempotency, Grounding, v.v.). |
@@ -50,7 +50,7 @@
 | Index | [adr/README.md](./adr/README.md) | Active | Quy ước viết và vòng đời ADR. |
 | ADR-001 | [ADR-001-agent-runtime.md](./adr/ADR-001-agent-runtime.md) | `Accepted (Phase 1 MVP)` | Chọn OpenClaw làm Agent Runtime trung tâm (Single Agent + Skills/Tools). |
 | ADR-002 | [ADR-002-llm-provider.md](./adr/ADR-002-llm-provider.md) | `Accepted (Benchmark Pending)` | Chọn Google Gemini API (Paid Tier cho Prod) với chiến lược Model Tiering. |
-| ADR-003 | [ADR-003-zalo-integration.md](./adr/ADR-003-zalo-integration.md) | `Partially Accepted` | Tách 2 kênh: `@openclaw/zalo` (Zalo Bot) và NestJS Adapter (Zalo OA); loại trừ `@openclaw/zalouser`. |
+| ADR-003 | [ADR-003-zalo-integration.md](./adr/ADR-003-zalo-integration.md) | `Accepted (Bot Active / OA Deferred)` | Kênh chính `@openclaw/zalo` (Zalo Bot); hoãn NestJS Zalo OA Adapter sang Optional Enterprise; loại trừ `@openclaw/zalouser`. |
 | ADR-004 | [ADR-004-deployment-architecture.md](./adr/ADR-004-deployment-architecture.md) | `Proposed` | Single VPS + Docker Compose + Caddy + GitHub Actions; Local dev trên Windows WSL2. |
 
 ### 2.3. Kiểm thử Thực thi Theo Phase (`docs/testing/`)
@@ -65,8 +65,9 @@
 
 1. **Khi bắt đầu Phase 0–1 (Zalo Bot MVP):** Đọc tuần tự `01` → `03` → `05` (mục Zalo Bot & Gemini) → `06` → `09` (mục Local WSL2) → `10` (Phase 0–1) → `ADR-001`, `ADR-002`, `ADR-003`.
 2. **Khi triển khai Phase 2 (Skills & Memory):** Đọc `06`, `08` (Prompt Injection & Isolation), `11` (Agent Behavior & Cost Testing).
-3. **Khi triển khai Phase 3 (NestJS + Zalo OA Adapter):** Bắt buộc kiểm tra bảng **Pre-Coding Verification Checklist** ở Mục 5 bên dưới trước khi viết code; đọc kỹ `05`, `07`, `08`, `11` (Webhook & Idempotency).
-4. **Khi triển khai Phase 4–5 (n8n & Production VPS):** Đọc `05` (mục n8n), `08`, `09`, `10`, `ADR-004`.
+3. **Khi triển khai Phase 3 (n8n Automation & PostgreSQL):** Đọc `05` (mục n8n & OpenClaw Hooks), `08`, `10` (Phase 3), `infra/n8n/README.md`.
+4. **Khi triển khai Phase 4 (Production VPS):** Đọc `08`, `09`, `10` (Phase 4), `ADR-004`.
+5. **Khi kích hoạt Module Tùy chọn (Optional NestJS + Zalo OA Adapter):** Bắt buộc kiểm tra các mục 4–6 trong bảng **Pre-Coding Verification Checklist** ở Mục 5 bên dưới trước khi viết code; đọc kỹ `05`, `07`, `08`, `11` (Webhook & Idempotency).
 
 ---
 
@@ -88,9 +89,9 @@ Dựa trên các tính năng `CONFIRMED`, phạm vi **MVP khả thi nhất ở P
 | 1 | Hỗ trợ thực tế của Zalo Bot API cho file PDF/DOCX, audio/voice và video (cả inbound & outbound) thông qua `@openclaw/zalo`. | **`NOT SUPPORTED`** *(Đã xác minh thực tế 2026-11-29)* | Đã kiểm tra Phase 1–2 | Đã kiểm tra mã nguồn `@openclaw/zalo@2026.11.10` và test gửi PDF thật: Zalo Bot chỉ hỗ trợ text & ảnh (`CONFIRMED`); PDF/DOCX/audio/video rơi vào `message.unsupported.received` (chỉ hỗ trợ trực tiếp ở Zalo OA Phase 3). |
 | 2 | Bot trong nhóm chat Zalo có nhận được tin nhắn *không tag/mention* từ server Zalo để tích lũy log phục vụ Skill Chat Summary hay server Zalo chặn ngay trước khi gửi tới Bot. | `PARTIALLY CONFIRMED` | Trước Phase 2 | Kiểm tra sự kiện `getUpdates` / Webhook của Zalo Bot trong nhóm test khi thành viên nhắn tin không `@mention`. |
 | 3 | Có tồn tại API lấy lại lịch sử tin nhắn cũ (history backfill) của nhóm trên Zalo Bot Platform hay Zalo OA GMF không. | `UNVERIFIED` | Trước Phase 2 & Phase 3 | Rà soát trực tiếp tài liệu đặc tả endpoint mới nhất tại `bot.zaloplatforms.com/docs` và `developers.zalo.me` trong phiên sandbox. |
-| 4 | Khả năng truyền multimodal attachments (ảnh, PDF, video) từ NestJS Adapter qua OpenClaw HTTP `/v1/responses` hoặc `/v1/chat/completions` tới Gemini. | `PARTIALLY CONFIRMED` | Trước Phase 3 | Thử nghiệm trực tiếp với container OpenClaw bật `chatCompletions` / `responses` xem định dạng `image_url` / `input_file` nào được forward đúng tới provider `google`. |
-| 5 | Định dạng chính xác giá trị header `X-ZEvent-Signature` của Zalo OA (có tiền tố `mac=` hay chỉ chuỗi hex SHA-256 thuần) trên phiên bản app đăng ký thực tế. | `PARTIALLY CONFIRMED` | Trước Phase 3 | Đăng ký Webhook test trên Zalo Developers Portal, log header thực tế từ request ping của Zalo và đối chiếu hàm tính MAC. |
-| 6 | Gửi outbound video/audio/file qua Zalo OA CS API v3 (`/v3.0/oa/message/cs`) và hạn mức miễn phí/biểu phí cụ thể của gói OA + GMF tại thời điểm triển khai. | `PARTIALLY CONFIRMED` | Trước Phase 3 | Kiểm tra tài khoản OA xác thực trên `oa.zalo.me` và bảng giá ZBS hiện hành; test gửi attachment qua API sandbox. |
+| 4 | Khả năng truyền multimodal attachments (ảnh, PDF, video) từ NestJS Adapter qua OpenClaw HTTP `/v1/responses` hoặc `/v1/chat/completions` tới Gemini. | `PARTIALLY CONFIRMED` | Chỉ áp dụng nếu kích hoạt Module Zalo OA (Optional) | Thử nghiệm trực tiếp với container OpenClaw bật `chatCompletions` / `responses` xem định dạng `image_url` / `input_file` nào được forward đúng tới provider `google`. |
+| 5 | Định dạng chính xác giá trị header `X-ZEvent-Signature` của Zalo OA (có tiền tố `mac=` hay chỉ chuỗi hex SHA-256 thuần) trên phiên bản app đăng ký thực tế. | `PARTIALLY CONFIRMED` | Chỉ áp dụng nếu kích hoạt Module Zalo OA (Optional) | Đăng ký Webhook test trên Zalo Developers Portal, log header thực tế từ request ping của Zalo và đối chiếu hàm tính MAC. |
+| 6 | Gửi outbound video/audio/file qua Zalo OA CS API v3 (`/v3.0/oa/message/cs`) và hạn mức miễn phí/biểu phí cụ thể của gói OA + GMF tại thời điểm triển khai. | `PARTIALLY CONFIRMED` | Chỉ áp dụng nếu kích hoạt Module Zalo OA (Optional) | Kiểm tra tài khoản OA xác thực trên `oa.zalo.me` và bảng giá ZBS hiện hành; test gửi attachment qua API sandbox. |
 | 7 | Hạn mức RPM, TPM, RPD thực tế của dự án Google AI Studio cho các model `gemini-3.5-flash-lite`, `gemini-3.8-flash`, `gemini-4-hydrogen`, `gemini-4-argon`. | `PARTIALLY CONFIRMED` | Trước Phase 1 & Phase 5 | Kiểm tra trực tiếp trang **Rate Limits** trong Google AI Studio sau khi gắn Billing Tier 1. |
 
 ---

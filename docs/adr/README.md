@@ -22,7 +22,7 @@ Thư mục này lưu trữ các **Quyết định Kiến trúc Quan trọng (Arc
 |---|---|---|---|---|
 | **ADR-001** | Chọn OpenClaw làm Agent Runtime trung tâm (Single Agent + Skills/Tools) | `Accepted (Phase 1 MVP)` | `2026-11-28` | [ADR-001-agent-runtime.md](./ADR-001-agent-runtime.md) |
 | **ADR-002** | Chọn Google Gemini API làm LLM Provider & Chiến lược Model Tiering | `Accepted (Benchmark Pending)` | `2026-11-28` | [ADR-002-llm-provider.md](./ADR-002-llm-provider.md) |
-| **ADR-003** | Chiến lược Tích hợp Hai kênh Zalo Bot (`@openclaw/zalo`) và Zalo OA (NestJS Adapter) | `Partially Accepted` | `2026-11-28` | [ADR-003-zalo-integration.md](./ADR-003-zalo-integration.md) |
+| **ADR-003** | Chiến lược Tích hợp Kênh Zalo Bot (`@openclaw/zalo`) và Zalo OA (NestJS Adapter - Optional) | `Accepted (Bot Active / OA Deferred)` | `2026-11-29` | [ADR-003-zalo-integration.md](./ADR-003-zalo-integration.md) |
 | **ADR-004** | Kiến trúc Triển khai Single VPS + Docker Compose + Caddy + WSL2 Local Dev | `Proposed` | `2026-11-28` | [ADR-004-deployment-architecture.md](./ADR-004-deployment-architecture.md) |
 
 ---

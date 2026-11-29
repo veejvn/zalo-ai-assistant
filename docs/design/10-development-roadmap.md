@@ -1,7 +1,7 @@
 # 10. Lộ trình Phát triển (Development Roadmap)
 
-> **Trạng thái tài liệu:** Kế hoạch triển khai đề xuất (`Documentation-First`). **Chưa bắt đầu coding.**  
-> **Nguyên tắc thực thi:** Ưu tiên hoàn thiện **Zalo Bot MVP (Phase 1–2)** trước khi xây dựng **NestJS Zalo OA Adapter (Phase 3)** và **n8n Automation (Phase 4)**.
+> **Trạng thái tài liệu:** Lộ trình đã cập nhật ngày `2026-11-29` (Phase 0–2 đã hoàn tất trên Zalo Bot; Phase 3 hiện tại là **n8n Automation & PostgreSQL**).  
+> **Nguyên tắc thực thi:** Hoàn thiện **Zalo Bot (Phase 1–2)** → triển khai **n8n Automation & PostgreSQL (Phase 3)** → **Production Deployment (Phase 4)** → **Optimization & Expansion (Phase 5)**. Module **NestJS Zalo OA Adapter** được tạm hoãn (**Deferred / Optional Enterprise Module**) do dự án tập trung phục vụ cá nhân/Zalo Bot và không đăng ký Zalo OA doanh nghiệp.
 
 ---
 
@@ -11,12 +11,11 @@
 flowchart LR
     P0["Phase 0: Project Foundation"] --> P1["Phase 1: OpenClaw + Gemini + Zalo Bot MVP"]
     P1 --> P2["Phase 2: Agent Skills + Memory"]
-    P2 --> P3["Phase 3: NestJS + Zalo OA Integration"]
-    P2 --> P4["Phase 4: n8n Automation"]
-    P3 --> P4
-    P3 --> P5["Phase 5: Production Deployment"]
-    P4 --> P5
-    P5 --> P6["Phase 6: Optimization & Expansion"]
+    P2 --> P3["Phase 3: n8n Automation & PostgreSQL"]
+    P3 --> P4["Phase 4: Production Deployment"]
+    P4 --> P5["Phase 5: Optimization & Expansion"]
+    P2 -. "Tùy chọn (Khi có OA doanh nghiệp)" .-> OPT["Optional Module: NestJS + Zalo OA Adapter"]
+    P5 -.-> OPT
 ```
 
 ---
@@ -78,75 +77,67 @@ flowchart LR
 
 ---
 
-### Phase 3: NestJS + Zalo OA Integration
-> **Verification Gate trước Phase 3 (Bắt buộc):**
+### Phase 3: n8n Automation & PostgreSQL
+- **Mục tiêu:** Bổ sung khả năng tự động hóa workflow ngoài, lịch trình chủ động đẩy về Zalo DM và xử lý tệp/tài liệu gián tiếp qua **n8n + PostgreSQL** mà không làm thay đổi vai trò trung tâm của OpenClaw.
+- **Công việc cụ thể:**
+  - Bật dịch vụ `postgres` (`postgres:16-alpine`, `internal_net` only) và `n8n` (`docker.n8n.io/n8nio/n8n:latest`) trong Docker Compose (profile `automation`), dùng schema `n8n` riêng, external volumes (`zalo-ai-assistant_pg_data`, `zalo-ai-assistant_n8n_data`), cấu hình `N8N_ENCRYPTION_KEY` và `WEBHOOK_URL`.
+  - Bật OpenClaw Hooks (`/hooks/agent`) với token riêng `OPENCLAW_HOOKS_TOKEN` (`allowedAgentIds: ["main"]`, `allowRequestSessionKey: false`).
+  - Xây dựng 3 workflow mẫu export JSON (không chứa secret):
+    1. `01-daily-briefing-to-zalo.json`: Lịch trình (Schedule/Manual) gọi `/hooks/agent` đẩy bản tin sáng/nhắc việc trực tiếp ra Zalo DM (`deliver: true, channel: "zalo"`).
+    2. `02-document-ingest-to-zalo.json`: Webhook (Header Auth) nhận PDF -> `Extract from File` trích xuất text -> bọc `<untrusted_document>` -> gọi `/hooks/agent` tóm tắt và đẩy về Zalo DM (bù cho giới hạn `@openclaw/zalo` không nhận trực tiếp file PDF/DOCX).
+    3. `03-openclaw-mcp-tools.json`: Cổng **MCP Server Trigger** (Bearer Auth) cho chiều ngược `OpenClaw -> n8n` mà không cần bật quyền `group:runtime` (shell/curl).
+  - Bổ sung Skill `n8n-automation` yêu cầu Agent xác nhận người dùng trước khi kích hoạt tác vụ ghi/gửi dữ liệu ra hệ thống ngoài.
+- **Deliverables:** Docker profile `automation`; script `infra/postgres/init-n8n.sql`; 3 file JSON workflow mẫu trong `infra/n8n/workflows/`; hướng dẫn `infra/n8n/README.md`; Skill `n8n-automation`.
+- **Dependencies:** Phase 2 hoàn tất (`zalo-ai-openclaw` khỏe mạnh).
+- **Acceptance Criteria:**
+  - `postgres` và `n8n` đạt trạng thái `healthy`; `postgres` không expose port ra host; `n8n` chỉ bind `127.0.0.1:5678`.
+  - `n8n` kết nối nội bộ được tới `http://openclaw-gateway:18789/healthz`.
+  - `/hooks/agent` trả `401` khi thiếu/sai token, `400/401` khi truyền `?token=` qua query string, và `200/202` khi truyền `Authorization: Bearer` hợp lệ.
+- **Definition of Done:** Cả 3 container `openclaw-gateway`, `postgres`, `n8n` vận hành ổn định, pass toàn bộ kiểm tra hooks auth và sẵn sàng import workflow.
+
+---
+
+### Phase 4: Production Deployment
+- **Mục tiêu:** Đưa toàn bộ hệ thống (OpenClaw + Zalo Bot + PostgreSQL + n8n) lên VPS Production an toàn với Caddy HTTPS, GitHub Actions CI/CD, Backup/Restore và Monitoring.
+- **Công việc cụ thể:**
+  - Cấp phát VPS Ubuntu, hardening OS (`ufw` chỉ mở 22/80/443, `fail2ban`, SSH key-only, non-root deploy user).
+  - Cấu hình Caddy Reverse Proxy với Automatic HTTPS (`caddy_data` volume), chặn toàn bộ endpoint nội bộ (`/v1/*`, `/hooks/*`, PostgreSQL, Redis) khỏi internet; chỉ public HTTPS cho Zalo Bot webhook và n8n webhook khi cần.
+  - Chuyển Zalo Bot từ Long-polling sang Webhook HTTPS (`webhookUrl` + `webhookSecret`); bật `N8N_SECURE_COOKIE=true` và `WEBHOOK_URL=https://n8n.yourdomain.com/`.
+  - Thiết lập GitHub Actions CI/CD (test/lint, deploy SSH có rollback).
+  - Cài đặt script backup tự động hằng ngày (`pg_dump` + `openclaw_state` + `n8n_data` mã hóa đẩy offsite) và thiết lập Uptime Monitoring + Google Cloud Budget Alerts.
+- **Deliverables:** VPS Production chạy ổn định; pipeline GitHub Actions xanh; tài liệu Runbook vận hành & xử lý sự cố; kết quả kiểm thử Restore thành công 1 lần.
+- **Dependencies:** Phase 3 hoàn tất.
+- **Acceptance Criteria:**
+  - Toàn bộ giao tiếp ngoài đi qua HTTPS TLS hợp lệ trên Caddy.
+  - Quét port từ bên ngoài chỉ thấy `22`, `80`, `443` mở.
+  - Diễn tập restore backup PostgreSQL + `openclaw_state` + `n8n_data` thành công trên môi trường thử nghiệm.
+- **Definition of Done:** Hệ thống phục vụ ổn định trên Production, có giám sát uptime và cảnh báo chi phí hoạt động.
+
+---
+
+### Phase 5: Optimization and Expansion
+- **Mục tiêu:** Tối ưu chi phí, hiệu năng, mở rộng quy mô xử lý và bổ sung các tích hợp nâng cao khi có nhu cầu.
+- **Công việc cụ thể:**
+  - Phân tích log sử dụng token để tối ưu Model Tiering, bật Gemini Context Caching cho tài liệu/system prompt lặp lại lớn, tinh chỉnh `media_resolution` cho ảnh.
+  - Bật Redis + Queue Mode (`profile: queue`) cho n8n (hoặc Adapter nếu kích hoạt) khi tải webhook tăng cao.
+  - Mở rộng thêm Skills nghiệp vụ mới (Google Calendar, Gmail, Notion, Drive qua n8n MCP hoặc RAG nâng cao).
+- **Deliverables:** Báo cáo tối ưu chi phí token; cấu hình Redis/Queue (nếu ngưỡng tải đạt điều kiện kích hoạt); bộ Skills & Workflows mở rộng.
+- **Dependencies:** Hệ thống đã chạy Production (Phase 4) ít nhất 2–4 tuần có số liệu đo đạc thực tế.
+- **Acceptance Criteria:** Giảm chi phí token trung bình trên mỗi phiên mà không giảm chất lượng đánh giá Golden Prompts; độ trễ ổn định khi kiểm thử tải tăng gấp 3x.
+- **Definition of Done:** Các cải tiến được đo lường trước/sau bằng số liệu thực tế và cập nhật lại tài liệu kiến trúc.
+
+---
+
+### Module Tùy chọn (Deferred / Optional Enterprise): NestJS + Zalo OA Integration
+> **Trạng thái:** Tạm hoãn (`Deferred`). Chỉ triển khai khi mở rộng sang **Zalo Official Account (OA) doanh nghiệp** xác thực.
+>
+> **Verification Gate bắt buộc trước khi kích hoạt:**
 > 1. Kiểm tra định dạng chính xác header `X-ZEvent-Signature` trên Webhook sandbox Zalo Developers (có `mac=` prefix hay không).
 > 2. Thử nghiệm truyền multimodal attachment từ NestJS qua OpenClaw `/v1/responses` hoặc `/v1/chat/completions` tới Gemini.
 > 3. Xác minh khả năng gửi outbound video/audio/file qua `/v3.0/oa/message/cs` và gói/hạn mức Zalo OA + GMF thực tế.
 
 - **Mục tiêu:** Xây dựng NestJS Adapter kết nối Zalo Official Account (1-1 và GMF nếu đủ điều kiện gói OA) vào OpenClaw Gateway.
-- **Công việc cụ thể:**
-  - Khởi tạo dự án NestJS (TypeScript) và PostgreSQL trong Docker Compose (profile `oa`).
-  - Triển khai schema PostgreSQL và migrations theo [07-data-design.md](./07-data-design.md).
-  - Xây dựng `WebhookController` với `rawBody: true`, xác thực `X-ZEvent-Signature` (`timingSafeEqual`), kiểm tra idempotency `webhook_events` và trả `200 OK` trong `< 1s` (`<= 2s`).
-  - Xây dựng `TokenManagerService` quản lý Zalo OA OAuth v4 (Access 25h, Refresh 3 tháng dùng 1 lần) với khóa giao dịch DB `SELECT ... FOR UPDATE` và mã hóa AES-256-GCM.
-  - Xây dựng `OpenClawClientService` gọi nội bộ `POST /v1/responses` kèm `x-openclaw-session-key`, chuẩn hóa inbound/outbound message, chia đoạn `<= 2.000` ký tự, theo dõi cửa sổ CS `48 giờ` và xử lý media/rate limit `-32`.
-  - Dùng Cloudflare Tunnel trên local để test end-to-end với Zalo OA Sandbox / OA Test.
-- **Deliverables:** Mã nguồn NestJS OA Adapter có Unit & Integration Tests; migration PostgreSQL; tài liệu cấu hình OA Webhook & OAuth v4.
-- **Dependencies:** Phase 2 hoàn tất; có tài khoản Zalo App + Zalo OA (đã xác thực nếu dùng GMF).
-- **Acceptance Criteria:**
-  - Webhook trả `200 OK` dưới `1.000 ms` ở `p99`; request sai chữ ký bị trả `401`.
-  - Gửi trùng `msg_id` 3 lần chỉ xử lý và phản hồi đúng 1 lần.
-  - Refresh token đồng thời từ nhiều request không gây mất Refresh Token.
-  - Tin nhắn gửi tới Zalo OA nhận được phản hồi thông minh từ OpenClaw + Skills.
-- **Definition of Done:** Đạt coverage test chuẩn cho các module bảo mật/token/webhook, pass full E2E trên OA sandbox.
-
----
-
-### Phase 4: n8n Automation
-- **Mục tiêu:** Bổ sung khả năng tự động hóa workflow ngoài qua n8n mà không làm thay đổi vai trò trung tâm của OpenClaw.
-- **Công việc cụ thể:**
-  - Bật dịch vụ `n8n` trong Docker Compose (profile `automation`) kết nối vào PostgreSQL chung (database/schema riêng), cấu hình `N8N_ENCRYPTION_KEY` và `WEBHOOK_URL`.
-  - Bật OpenClaw Hooks (`/hooks/agent`, `/hooks/wake`) với token riêng `OPENCLAW_HOOKS_TOKEN` (`allowedAgentIds: ["main"]`).
-  - Xây dựng 2–3 workflow mẫu thiết thực: (a) Báo cáo/tóm tắt định kỳ theo lịch cron gửi qua OpenClaw; (b) Webhook n8n có Header Auth nhận dữ liệu từ Agent Tool để lưu Google Sheets / Notion / gửi thông báo.
-  - Bổ sung cơ chế xác nhận người dùng trước khi Agent gọi workflow có tác động thay đổi dữ liệu ngoài.
-- **Deliverables:** Docker profile `automation`; file export JSON các workflow n8n mẫu (không chứa credentials); Skill/Tool tích hợp n8n trên OpenClaw.
-- **Dependencies:** Phase 2 (cho chiều Zalo Bot) và Phase 3 (nếu cần gửi ra Zalo OA).
-- **Acceptance Criteria:**
-  - n8n gọi `/hooks/agent` thành công bằng header token, bị từ chối nếu truyền token sai hoặc qua query string.
-  - Agent gọi webhook n8n thành công với Header Auth, từ chối khi không có xác thực.
-- **Definition of Done:** Các workflow mẫu chạy ổn định, có cơ chế xử lý lỗi khi n8n tạm gián đoạn.
-
----
-
-### Phase 5: Production Deployment
-- **Mục tiêu:** Đưa toàn bộ hệ thống lên VPS Production an toàn với Caddy HTTPS, GitHub Actions CI/CD, Backup/Restore và Monitoring.
-- **Công việc cụ thể:**
-  - Cấp phát VPS Ubuntu, hardening OS (`ufw` chỉ mở 22/80/443, `fail2ban`, SSH key-only, non-root deploy user).
-  - Cấu hình Caddy Reverse Proxy với Automatic HTTPS (`caddy_data` volume), chặn toàn bộ endpoint nội bộ (`/v1/*`, PostgreSQL, Redis) khỏi internet.
-  - Chuyển Zalo Bot từ Long-polling sang Webhook HTTPS (`webhookUrl` + `webhookSecret`), cập nhật Webhook URL chính thức trên Zalo OA Developers.
-  - Thiết lập GitHub Actions CI/CD (test, build image đẩy lên GHCR, deploy SSH có rollback).
-  - Cài đặt script backup tự động hằng ngày (`pg_dump` + `openclaw_state` mã hóa đẩy offsite) và thiết lập Uptime Monitoring + Google Cloud Budget Alerts.
-- **Deliverables:** VPS Production chạy ổn định; pipeline GitHub Actions xanh; tài liệu Runbook vận hành & xử lý sự cố; kết quả kiểm thử Restore thành công 1 lần.
-- **Dependencies:** Phase 3 và Phase 4 hoàn tất.
-- **Acceptance Criteria:**
-  - Toàn bộ giao tiếp ngoài đi qua HTTPS TLS hợp lệ trên Caddy.
-  - Quét port từ bên ngoài chỉ thấy `22`, `80`, `443` mở.
-  - Diễn tập restore backup PostgreSQL + `openclaw_state` thành công trên môi trường thử nghiệm.
-- **Definition of Done:** Hệ thống phục vụ ổn định trên Production, có giám sát uptime và cảnh báo chi phí hoạt động.
-
----
-
-### Phase 6: Optimization and Expansion
-- **Mục tiêu:** Tối ưu chi phí, hiệu năng, mở rộng quy mô xử lý khi lượng người dùng thực tế tăng lên.
-- **Công việc cụ thể:**
-  - Phân tích `audit_usage_logs` để tối ưu Model Tiering, bật Gemini Context Caching cho tài liệu/system prompt lặp lại lớn, tinh chỉnh `media_resolution` cho ảnh/video.
-  - Bật Redis + BullMQ (`profile: queue`) cho NestJS Adapter và Queue Mode cho n8n nếu tải webhook tăng cao hoặc cần đa worker.
-  - Mở rộng thêm Skills nghiệp vụ mới (tra cứu nội bộ RAG nâng cao, hỗ trợ đa OA/đa Bot theo tenant).
-- **Deliverables:** Báo cáo tối ưu chi phí token; cấu hình Redis/BullMQ (nếu ngưỡng tải đạt điều kiện kích hoạt); bộ Skills mở rộng.
-- **Dependencies:** Hệ thống đã chạy Production (Phase 5) ít nhất 2–4 tuần có số liệu đo đạc thực tế.
-- **Acceptance Criteria:** Giảm chi phí token trung bình trên mỗi phiên mà không giảm chất lượng đánh giá Golden Prompts; độ trễ ổn định khi kiểm thử tải tăng gấp 3x.
-- **Definition of Done:** Các cải tiến được đo lường trước/sau bằng số liệu thực tế và cập nhật lại tài liệu kiến trúc.
+- **Phạm vi kỹ thuật bảo lưu:** Khởi tạo `apps/zalo-oa-adapter` (NestJS, profile `oa`), migration bảng PostgreSQL từ [07-data-design.md](./07-data-design.md), `WebhookController` (`rawBody: true`, `X-ZEvent-Signature` `timingSafeEqual`, idempotency `webhook_events`, `200 OK <= 2s`), `TokenManagerService` (OAuth v4 `SELECT ... FOR UPDATE`, AES-256-GCM), `OpenClawClientService` (gọi `/v1/responses`, chunking `<= 2.000` ký tự, CS window `48 giờ`).
 
 ---
 

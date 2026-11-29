@@ -1,6 +1,8 @@
-# NestJS Zalo OA Adapter (Phase 3)
+# NestJS Zalo OA Adapter (Deferred / Optional Enterprise Module)
 
-Thư mục này dành cho ứng dụng **NestJS (TypeScript)** triển khai ở **Phase 3**, đóng vai trò Adapter cho **Zalo Official Account (OA)**.
+> **Trạng thái (`2026-11-29`):** **Tạm hoãn (`Deferred / Optional`)**. Do dự án hiện tập trung vào **Zalo Bot cá nhân + OpenClaw + n8n**, module này chưa triển khai ở Phase 3 và chỉ kích hoạt khi có tài khoản **Zalo Official Account (OA) doanh nghiệp** xác thực.
+
+Thư mục này dành cho ứng dụng **NestJS (TypeScript)** khi kích hoạt tùy chọn mở rộng cho **Zalo Official Account (OA)**.
 
 ## Trách nhiệm cốt lõi
 1. Tiếp nhận Webhook Zalo OA (`POST /webhooks/zalo-oa`) với `rawBody: true`, xác thực `X-ZEvent-Signature` (`timingSafeEqual`), kiểm tra idempotency trên PostgreSQL (`webhook_events`) và phản hồi `HTTP 200 OK <= 2 giây`.

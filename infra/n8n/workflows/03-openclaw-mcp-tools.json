@@ -1,0 +1,63 @@
+{
+  "name": "03 - OpenClaw MCP Tools Bridge (OpenClaw -> n8n)",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "bearerAuth",
+        "path": "zalo-assistant-tools"
+      },
+      "id": "mcp-trigger-03",
+      "name": "MCP Server Trigger",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        260,
+        280
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "name": "n8n MCP Bearer Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "ping_n8n_status",
+        "description": "Kiểm tra trạng thái kết nối từ OpenClaw sang n8n và trả về thời gian hiện tại theo múi giờ Asia/Ho_Chi_Minh.",
+        "jsCode": "const now = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });\nreturn JSON.stringify({ ok: true, service: 'n8n-mcp-bridge', timestamp_vn: now });"
+      },
+      "id": "tool-ping-03",
+      "name": "ping_n8n_status",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        520,
+        280
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "ping_n8n_status": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  "tags": [
+    {
+      "name": "zalo-ai-assistant"
+    }
+  ]
+}

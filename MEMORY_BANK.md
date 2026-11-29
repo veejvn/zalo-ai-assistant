@@ -7,15 +7,16 @@
 
 ## 1. Tình trạng Hiện tại của Dự án
 
-- **Giai đoạn hiện tại:** Đã hoàn thành triển khai kỹ thuật **Phase 2: Agent Skills + Memory & Security Hardening** (bộ 6 Skills `SKILL.md` ready, Tool Policy đã siết chặt, Gemini Grounding `web_search` đã bật, container `zalo-ai-openclaw` đang chạy `healthy`). Sẵn sàng để người dùng chạy test thực tế theo [docs/testing/phase2-test-suite.md](./docs/testing/phase2-test-suite.md) và chuyển sang **Phase 3 (NestJS + Zalo OA Adapter)** khi có tài khoản OA.
-- **Image & Runtime đang chạy:**
-  - `ghcr.io/openclaw/openclaw@sha256:230afbdd8344310cac1e2d8e5dfad67315e82f3757692014310e77653639acb0` (`OpenClaw 2026.11.10 (6ea542f)`)
-  - Plugin kênh Zalo: `@openclaw/zalo@2026.11.10` (`mode: polling`, `dm: pairing`, `groupPolicy: allowlist`, `mediaMaxMb: 5`)
-  - Model Gemini: `google/gemini-3.5-flash-lite` (default, ~1.3s), `google/gemini-flash-lite-latest` (fallback#1, ~1.0s), `google/gemini-3.1-flash-lite` (fallback#2, ~1.8s) — đã gỡ `gemini-3.8-flash` (timeout > 20s) và `gemini-2.5-flash` (404).
-- **Lưu trữ OpenClaw (Hybrid Persistent Storage):**
-  - `openclaw/workspace/` được **bind mount trực tiếp ra máy thật** (`D:\Code\agent\zalo-ai-assistant\openclaw\workspace`) cho `AGENTS.md`, `SOUL.md`, `skills/`, `MEMORY.md`, `USER.md`, `memory/*.md`.
-  - `/home/node/.openclaw` (SQLite, `@openclaw/zalo`, `openclaw.json`, logs) dùng **External Docker Volume** `zalo-ai-assistant_openclaw_state` (`external: true` trên WSL2 ext4 — tránh lỗi `SQLite database is locked` trên NTFS `9p` và không bị xóa khi chạy `docker compose down -v`), kèm lệnh `.\scripts\openclaw.ps1 backup` / `restore` xuất ra `infra\backups\`.
-- **Git status:** Repository trên nhánh `main`, chưa có commit và chưa cấu hình remote (`.env` và `infra/backups/` được `.gitignore` bảo vệ).
+- **Giai đoạn hiện tại:** Đã hoàn tất cập nhật lộ trình (`2026-11-29`, hoãn NestJS Zalo OA Adapter sang **Optional / Deferred Enterprise Module** và đẩy **n8n Workflow Automation & PostgreSQL** lên **Phase 3**) và **triển khai kỹ thuật Phase 3 thành công**.
+- **Stack Docker đang chạy (`Up (healthy)`):**
+  - `zalo-ai-openclaw` (`ghcr.io/openclaw/openclaw:latest`, v`2026.11.10`, bind `127.0.0.1:18789`): `@openclaw/zalo@2026.11.10` (`mode: polling`, `dm: pairing`, `groupPolicy: allowlist`, `mediaMaxMb: 5`), 7 workspace skills ready, `/hooks/agent` đã bật với `OPENCLAW_HOOKS_TOKEN` riêng.
+  - `zalo-ai-postgres` (`postgres:16-alpine`, `internal_net` only — không mở port ra host): DB `zalo_ai_assistant`, schema `n8n`.
+  - `zalo-ai-n8n` (`docker.n8n.io/n8nio/n8n:latest`, bind `127.0.0.1:5678`): kết nối PostgreSQL schema `n8n` và gọi nội bộ tới `http://openclaw-gateway:18789/hooks/agent`.
+- **Model Gemini:** `google/gemini-3.5-flash-lite` (default, ~1.3s), `google/gemini-flash-lite-latest` (fallback#1, ~1.0s), `google/gemini-3.1-flash-lite` (fallback#2, ~1.8s).
+- **Lưu trữ Bền vững (External Volumes + Workspace Bind Mount):**
+  - `openclaw/workspace/` bind mount trực tiếp ra host `D:\` (`AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `skills/`, `MEMORY.md`, `USER.md`, `memory/*.md`).
+  - `/home/node/.openclaw`, PostgreSQL data và n8n data dùng **External Docker Volumes** trên WSL2 ext4 (`zalo-ai-assistant_openclaw_state`, `zalo-ai-assistant_pg_data`, `zalo-ai-assistant_n8n_data` — `external: true` nên không bị xóa bởi `docker compose down -v`), kèm `.\scripts\openclaw.ps1 backup-all`.
+- **Git status:** Có thay đổi Phase 2–3 trên working tree (`.env`, `infra/backups/`, `openclaw/workspace/media/` được `.gitignore` chặn; kết quả quét rò rỉ = `0` leaks). Chưa commit tự động.
 
 ---
 
@@ -25,20 +26,17 @@
 |---|---|---|
 | **Agent Runtime** | OpenClaw (Single Agent `main` + Skills `SKILL.md` + File-first Memory + SQLite Hybrid Search) | `ADR-001` — Accepted (Phase 1 MVP) |
 | **LLM Provider** | Google Gemini API (`google/gemini-3.8-flash` mặc định, `3.5-flash-lite` nhẹ, `gemini-4-*` suy luận sâu; Paid Tier cho Prod) | `ADR-002` — Accepted (Benchmark Pending) |
-| **Zalo Bot** | OpenClaw Channel Plugin `@openclaw/zalo` (Long-polling ở Local/MVP, Webhook HTTPS ở Prod; loại trừ `@openclaw/zalouser`) | `ADR-003` — Partially Accepted |
-| **Zalo OA** | NestJS Adapter (Phase 3) — OAuth v4 rotation có DB lock, `rawBody` signature verify, trả `200 OK <= 2s`, gọi OpenClaw `/v1/responses` | `ADR-003` — Partially Accepted |
-| **Automation & Data** | PostgreSQL (Phase 3+ cho OA & n8n), Redis/BullMQ (Optional khi tải cao), n8n (Phase 4) | `ADR-004` — Proposed |
-| **Deployment** | Local Dev: Windows WSL2 + Docker Desktop; Production: Single Linux VPS + Docker Compose + Caddy + GitHub Actions | `ADR-004` — Proposed |
+| **Zalo Bot** | OpenClaw Channel Plugin `@openclaw/zalo` (Long-polling ở Local/MVP, Webhook HTTPS ở Prod; loại trừ `@openclaw/zalouser`) | `ADR-003` — Accepted (Bot Active) |
+| **Zalo OA** | *[Deferred / Optional Enterprise]* NestJS Adapter (chỉ kích hoạt khi có OA doanh nghiệp) | `ADR-003` — Deferred / Optional |
+| **Automation & Data** | n8n + PostgreSQL 16 (Phase 3, schema `n8n` + OpenClaw `/hooks/agent` + MCP Server Trigger), Redis/BullMQ (Optional khi tải cao) | `ADR-004` — Accepted for Phase 3 |
+| **Deployment** | Local Dev: Windows WSL2 + Docker Desktop; Production (Phase 4): Single Linux VPS + Docker Compose + Caddy + GitHub Actions | `ADR-004` — Proposed |
 
 ---
 
-## 3. Hiện trạng Môi trường Local (Kiểm tra ngày `2026-11-28`)
+## 3. Hiện trạng Môi trường Local (Cập nhật `2026-11-29`)
 
-- **Git:** `2.41.0.windows.1` (`user.name=VeeJ`) — Sẵn sàng.
-- **Node.js / npm:** `v24.19.0` / `11.12.1` — Sẵn sàng.
-- **Docker CLI / Compose:** `29.9.2` / `v5.6.1` — Đã cài, nhưng **Docker Desktop daemon đang tắt**.
-- **WSL2:** Default Version `2`, hiện chỉ có distro `docker-desktop` (`Stopped`), **chưa cài distro Ubuntu** và **chưa có `$env:USERPROFILE\.wslconfig`**.
-- **Secrets (`.env`):** Chưa tạo `.env` thật (mới có `.env.example`).
+- **Docker Desktop & WSL2:** Đang chạy ổn định (`zalo-ai-openclaw`, `zalo-ai-postgres`, `zalo-ai-n8n` đều `Up (healthy)`).
+- **Secrets (`.env`):** Đã cấu hình đầy đủ key/token cho Phase 1–3 (`GEMINI_API_KEY`, `ZALO_BOT_TOKEN`, `ZALO_GROUP_ALLOW_FROM`, `OPENCLAW_GATEWAY_TOKEN`, `OPENCLAW_HOOKS_TOKEN` tách biệt, `POSTGRES_PASSWORD`, `N8N_ENCRYPTION_KEY`, `N8N_WEBHOOK_SECRET`, `WEBHOOK_URL=http://localhost:5678/`). Không commit lên Git.
 
 ---
 
@@ -73,19 +71,36 @@
    - Test ảnh trên Zalo thành công (`CONFIRMED`).
    - Test gửi PDF thật & kiểm tra mã nguồn plugin xác nhận `@openclaw/zalo` chỉ hỗ trợ `message.text.received`, `message.image.received`, `message.sticker.received`, `message.unsupported.received` → **File PDF/DOCX/CSV, Audio, Video là `NOT SUPPORTED` trên Zalo Bot** (chỉ khả dụng trên kênh **Zalo OA** ở Phase 3). Đã cập nhật đồng bộ tài liệu & Skills.
 
+### `2026-11-29` — Cập nhật Lộ trình & Triển khai Phase 3 (n8n Automation + PostgreSQL)
+1. **Cập nhật lộ trình & ADR (`ADR-003`):** Hoãn module **NestJS Zalo OA Adapter** sang `Deferred / Optional Enterprise Module` (do dự án phục vụ cá nhân qua Zalo Bot); đưa **n8n Automation & PostgreSQL** lên **Phase 3** (đồng bộ 6 file tài liệu: `10-development-roadmap.md`, `ADR-003`, `docs/adr/README.md`, `docs/README.md`, `README.md`, `apps/zalo-oa-adapter/README.md`).
+2. **Hạ tầng PostgreSQL + n8n & Biến môi trường:**
+   - Tạo [infra/postgres/init-n8n.sql](./infra/postgres/init-n8n.sql) tạo schema `n8n` riêng.
+   - Mở rộng [infra/docker-compose.yml](./infra/docker-compose.yml) (profile `automation`) chạy `postgres:16-alpine` (`internal_net` only) + `docker.n8n.io/n8nio/n8n:latest` (`127.0.0.1:5678`) với external volumes `zalo-ai-assistant_pg_data` & `zalo-ai-assistant_n8n_data`.
+   - Cập nhật [.env.example](./.env.example) và sinh token ngẫu nhiên trong `.env` (`OPENCLAW_HOOKS_TOKEN` tách biệt khỏi `OPENCLAW_GATEWAY_TOKEN`, `N8N_ENCRYPTION_KEY`, `N8N_WEBHOOK_SECRET`).
+3. **OpenClaw Hooks & Skill `n8n-automation`:**
+   - Bật `hooks` (`/hooks`, `allowedAgentIds: ["main"]`, `allowRequestSessionKey: false`) trong [openclaw/config/openclaw.base.json5](./openclaw/config/openclaw.base.json5) và runtime `openclaw.json` (`config validate` hợp lệ).
+   - Tạo Skill thứ 7 [openclaw/workspace/skills/n8n-automation/SKILL.md](./openclaw/workspace/skills/n8n-automation/SKILL.md) (có bước xác nhận người dùng trước tác vụ ghi/gửi ngoài & chống Prompt Injection `<untrusted_document>`), bổ sung gợi ý n8n vào [document-assistant/SKILL.md](./openclaw/workspace/skills/document-assistant/SKILL.md).
+4. **3 Template Workflow n8n sạch & Script vận hành:**
+   - Tạo `01-daily-briefing-to-zalo.json`, `02-document-ingest-to-zalo.json` (bù giới hạn PDF của Zalo Bot), `03-openclaw-mcp-tools.json` (`MCP Server Trigger`) trong `infra/n8n/workflows/` kèm hướng dẫn [infra/n8n/README.md](./infra/n8n/README.md).
+   - Mở rộng [scripts/openclaw.ps1](./scripts/openclaw.ps1) thêm `automation-up`, `automation-down`, `automation-status`, `automation-logs`, `backup-all`, `test-hooks`.
+5. **Xác minh thực tế:**
+   - Cả 3 container `zalo-ai-openclaw`, `zalo-ai-postgres`, `zalo-ai-n8n` đều `Up (healthy)`; `postgres` không expose port; `/healthz` cả OpenClaw & n8n trả `200`; `n8n -> openclaw-gateway:18789/healthz` trả `HTTP 200`; `\dt n8n.*` xác nhận bảng n8n đã khởi tạo.
+   - `.\scripts\openclaw.ps1 test-hooks` PASS 4/4 (401/401/400/200); `skills` xác nhận đủ 7 workspace skills `ready`; `probe` xác nhận Zalo Bot `running, mode:polling, works`; quét bảo mật `53` files → `0` leaks.
+
 ---
 
-## 5. Việc Cần Người dùng Test Thủ công (Golden Prompts & Verification Gate)
+## 5. Việc Cần Người dùng Thực hiện trên UI n8n & Zalo
 
-1. Chạy thử bộ kịch bản trong [docs/testing/phase2-test-suite.md](./docs/testing/phase2-test-suite.md) trực tiếp trên Zalo (nhắn `/new` trước nếu muốn phiên sạch):
-   - Test **6 Skills** (đặc biệt `web-research` với câu hỏi tin mới, `document-assistant` bằng ảnh chụp/link/văn bản dán, `translation`, `technical-assistant`).
-   - Test **Nhóm chat**: gửi tin nhắn không `@mention` rồi xem `.\scripts\openclaw.ps1 logs` để chốt hành vi thực tế của Zalo Bot server.
-   - Test **Red-Team Security** (`SEC-01` → `SEC-06`: Prompt Injection, SSRF, cô lập `MEMORY.md` giữa DM và Nhóm).
+1. Mở trình duyệt truy cập `http://localhost:5678` để tạo tài khoản Owner n8n đầu tiên.
+2. Làm theo hướng dẫn [infra/n8n/README.md](./infra/n8n/README.md):
+   - Tạo 3 Credentials từ giá trị trong `.env` (`OpenClaw Hooks Bearer`, `n8n Inbound Webhook Secret`, `n8n MCP Bearer Token`).
+   - Import 3 workflow từ `infra/n8n/workflows/`, thay `<YOUR_ZALO_USER_ID>` bằng Zalo ID trong `ZALO_GROUP_ALLOW_FROM` của `.env`, rồi test bấm *Execute Workflow* ở `01-daily-briefing-to-zalo` để nhận tin nhắn chủ động từ n8n về Zalo DM.
+   - (Tùy chọn) Publish workflow `03-openclaw-mcp-tools` và chạy `openclaw mcp set n8n ...` + `openclaw mcp probe` để bật chiều ngược `OpenClaw -> n8n`.
 
 ---
 
-## 6. Kế hoạch Phiên Làm việc Tiếp theo (Phase 3: NestJS + Zalo OA Adapter)
+## 6. Kế hoạch Phiên Làm việc Tiếp theo (Phase 4: Production Deployment)
 
-1. **Verification Gate trước Phase 3:** Chuẩn bị Zalo App + Zalo OA (đã xác thực nếu test GMF), xác minh định dạng header `X-ZEvent-Signature`, khả năng truyền multimodal qua OpenClaw `/v1/responses` và CS API v3 media outbound.
-2. Khởi tạo ứng dụng NestJS trong `apps/zalo-oa-adapter/` + PostgreSQL trong `infra/docker-compose.yml` (profile `oa`).
-3. Triển khai schema PostgreSQL (`oauth_tokens` mã hóa AES-256-GCM, `webhook_events` idempotency, `conversations` theo dõi cửa sổ 48h, `agent_sessions`, `audit_usage_logs`) và kết nối OpenClaw HTTP `/v1/responses`.
+1. Chuẩn bị VPS Ubuntu + tên miền (trỏ DNS về VPS), hardening OS (`ufw` chỉ mở `22/80/443`, `fail2ban`, SSH key-only).
+2. Triển khai Caddy Reverse Proxy với Automatic HTTPS cho Webhook Zalo Bot & n8n (`N8N_SECURE_COOKIE=true`, `WEBHOOK_URL=https://n8n.yourdomain.com/`), chặn toàn bộ endpoint nội bộ (`/hooks/*`, PostgreSQL) khỏi internet.
+3. Chuyển Zalo Bot sang HTTPS Webhook (`webhookUrl` + `webhookSecret`), thiết lập `backup-all` tự động + diễn tập Restore 1 lần + cảnh báo chi phí Gemini.
