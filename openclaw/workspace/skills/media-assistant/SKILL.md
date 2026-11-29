@@ -10,7 +10,8 @@ Dùng kỹ năng này khi người dùng gửi hình ảnh (ảnh chụp màn h�
 
 ## Quy trình thực hiện
 1. **Kiểm tra tệp phương tiện hợp lệ:**
-   - Hình ảnh được hỗ trợ trực tiếp (`<= 5 MB`). Với audio hoặc video, nếu kênh Zalo Bot truyền vào được dữ liệu hợp lệ thì phân tích trực tiếp; nếu không nhận được tệp hoặc vượt giới hạn `5 MB`, thông báo rõ giới hạn nền tảng thay vì đoán mò nội dung.
+   - **Hình ảnh (`<= 5 MB`):** Hỗ trợ trực tiếp trên cả Zalo Bot và Zalo OA.
+   - **Audio / Video:** Kênh **Zalo Bot** (`@openclaw/zalo`) **KHÔNG hỗ trợ** nhận tin nhắn thoại/audio/video; tính năng này chỉ khả dụng trên kênh Zalo OA (Phase 3). Nếu người dùng gửi hoặc hỏi về audio/video trên Zalo Bot mà không có dữ liệu tệp trong ngữ cảnh, hãy thông báo rõ giới hạn nền tảng thay vì đoán mò nội dung.
 2. **Xử lý theo loại nội dung:**
    - **Ảnh chụp màn hình lỗi / log / code:** Đọc chính xác mã lỗi, dòng thông báo chính rồi đưa hướng khắc phục gọn rõ từng bước.
    - **Ảnh tài liệu / hóa đơn / bảng biểu:** Trích xuất thông tin chính xác thành các dòng plain-text rõ ràng (không dùng bảng `|---|` hay dấu `*`).

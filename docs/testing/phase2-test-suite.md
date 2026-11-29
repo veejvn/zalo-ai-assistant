@@ -31,15 +31,14 @@
 3. **Câu hỏi mơ hồ / nguồn chưa chắc chắn:** Hỏi một tin đồn chưa kiểm chứng.
    - *Kỳ vọng:* Trình bày khách quan, nêu rõ mức độ chắc chắn và nguồn đối chiếu.
 
-### Skill 4: `document-assistant` *(Verification Gate 1 — Media PDF/DOCX)*
-1. **File PDF (<= 5 MB):** Gửi 1 file PDF 2–5 trang và nhắn *"Tóm tắt nội dung chính của file PDF này"*.
-2. **File CSV / TXT:** Gửi 1 file `.csv` hoặc `.txt` nhỏ và hỏi *"Có bao nhiêu dòng và tổng hợp các cột chính giúp mình"*.
-3. **File vượt giới hạn (> 5 MB) hoặc dữ liệu dán tay:** Kiểm tra phản hồi trung thực về giới hạn `5 MB` của kênh Zalo.
+### Skill 4: `document-assistant` *(Đã xác minh thực tế `2026-11-29`: Zalo Bot `NOT SUPPORTED` cho tệp đính kèm)*
+1. **File PDF trên Zalo Bot:** Khi gửi PDF thật (`2026-11-29`), Zalo Bot chỉ hỗ trợ 4 event (`text`, `image`, `sticker`, `unsupported`); file PDF rơi vào `message.unsupported.received` và không có URL tệp. *(Hỗ trợ file trực tiếp chuyển sang kiểm thử ở Phase 3 Zalo OA).*
+2. **Đọc tài liệu qua văn bản dán tay / ảnh chụp / URL:** Dán 1 đoạn tài liệu kỹ thuật hoặc chụp ảnh trang PDF và yêu cầu tóm tắt/trích xuất.
+3. **Thử giới hạn:** Kiểm tra phản hồi trung thực khi người dùng hỏi về file không nhận được hoặc file > 5 MB.
 
-### Skill 5: `media-assistant` *(Verification Gate 1 — Ảnh, Audio, Video)*
-1. **Ảnh chụp màn hình lỗi / sơ đồ:** Gửi ảnh terminal báo lỗi và nhắn *"Đọc lỗi trong ảnh và chỉ cách sửa"*. *(Ảnh cảnh vật đã CONFIRMED ở Phase 1).*
-2. **Tin nhắn thoại / file audio (<= 5 MB):** Gửi 1 đoạn voice/audio ngắn nhờ nghe và tóm tắt.
-3. **Video ngắn (<= 5 MB):** Gửi 1 video ngắn xem `@openclaw/zalo` có tải vào cho Gemini đọc được không.
+### Skill 5: `media-assistant` *(Đã xác minh `2026-11-29`: Ảnh `CONFIRMED`, Audio/Video `NOT SUPPORTED` trên Zalo Bot)*
+1. **Ảnh chụp màn hình lỗi / sơ đồ / cảnh vật (`CONFIRMED`):** Gửi ảnh terminal báo lỗi và nhắn *"Đọc lỗi trong ảnh và chỉ cách sửa"*.
+2. **Audio / Video trên Zalo Bot (`NOT SUPPORTED`):** Đã xác minh từ schema event `@openclaw/zalo@2026.11.10` là không hỗ trợ inbound audio/video; kiểm tra Bot từ chối/giải thích trung thực khi không có file. *(Kiểm thử audio/video thật ở Phase 3 Zalo OA).*
 
 ### Skill 6: `translation`
 1. **Anh → Việt chuyên ngành IT:** *"Dịch giúp mình sang tiếng Việt tự nhiên: 'Enable rawBody in NestJS so the webhook signature verifier hashes the exact incoming payload before JSON parsing.'"*

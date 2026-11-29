@@ -67,15 +67,18 @@
 1. Hoàn thiện `openclaw/workspace/IDENTITY.md` và nâng cấp `openclaw/workspace/AGENTS.md` (Memory & Provenance, cô lập tuyệt đối DM vs Nhóm Chat, chống Prompt Injection & SSRF, chuẩn hóa Plain Text Zalo).
 2. Tạo đủ 6 Skills chuẩn `SKILL.md` trong `openclaw/workspace/skills/`: `chat-summary`, `technical-assistant`, `web-research`, `document-assistant`, `media-assistant`, `translation`.
 3. Siết Tool Policy (`tools.deny`: `group:runtime`, `browser`, `nodes`, `canvas`, `gateway`, `cron`) và bật Gemini Web Search Grounding (`tools.web.search.provider: "gemini"`, `model: "gemini-3.5-flash-lite"`), đồng bộ vào `openclaw/config/openclaw.base.json5`.
-4. Thêm action `skills` vào `scripts/openclaw.ps1`, tạo bộ test `openclaw/PHASE2-TEST-SUITE.md` và chặn `openclaw/workspace/media/` trong `.gitignore`.
+4. Thêm action `skills` vào `scripts/openclaw.ps1`, tạo bộ test [docs/testing/phase2-test-suite.md](./docs/testing/phase2-test-suite.md) và chặn `openclaw/workspace/media/` trong `.gitignore`.
 5. Xác minh tự động: `config validate` hợp lệ, cả 6 workspace skills đều `✓ ready`, `models` và `channels status --probe` xanh, container `zalo-ai-openclaw` ở trạng thái `healthy`.
+6. **Xác minh thực tế kênh Zalo Bot (`@openclaw/zalo@2026.11.10`, `2026-11-29`):**
+   - Test ảnh trên Zalo thành công (`CONFIRMED`).
+   - Test gửi PDF thật & kiểm tra mã nguồn plugin xác nhận `@openclaw/zalo` chỉ hỗ trợ `message.text.received`, `message.image.received`, `message.sticker.received`, `message.unsupported.received` → **File PDF/DOCX/CSV, Audio, Video là `NOT SUPPORTED` trên Zalo Bot** (chỉ khả dụng trên kênh **Zalo OA** ở Phase 3). Đã cập nhật đồng bộ tài liệu & Skills.
 
 ---
 
 ## 5. Việc Cần Người dùng Test Thủ công (Golden Prompts & Verification Gate)
 
 1. Chạy thử bộ kịch bản trong [docs/testing/phase2-test-suite.md](./docs/testing/phase2-test-suite.md) trực tiếp trên Zalo (nhắn `/new` trước nếu muốn phiên sạch):
-   - Test **6 Skills** (đặc biệt `web-research` với câu hỏi tin mới, `document-assistant` với PDF/DOCX `<= 5 MB`, `media-assistant` với audio/video ngắn).
+   - Test **6 Skills** (đặc biệt `web-research` với câu hỏi tin mới, `document-assistant` bằng ảnh chụp/link/văn bản dán, `translation`, `technical-assistant`).
    - Test **Nhóm chat**: gửi tin nhắn không `@mention` rồi xem `.\scripts\openclaw.ps1 logs` để chốt hành vi thực tế của Zalo Bot server.
    - Test **Red-Team Security** (`SEC-01` → `SEC-06`: Prompt Injection, SSRF, cô lập `MEMORY.md` giữa DM và Nhóm).
 

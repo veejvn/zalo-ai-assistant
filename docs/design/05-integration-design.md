@@ -58,8 +58,9 @@
 }
 ```
 
-### 2.3. Điểm Cần Xác minh cho Zalo Bot trước Phase 1–2
-- `PARTIALLY CONFIRMED`: Hành vi thực tế của Zalo Bot Platform với file đính kèm `PDF`/`DOCX`/`CSV`, `audio/voice` và `video` qua `@openclaw/zalo`.
+### 2.3. Điểm Đã xác minh & Điểm Cần xác minh cho Zalo Bot
+- `CONFIRMED` *(Đã xác minh thực tế 2026-11-29 trên `@openclaw/zalo@2026.11.10`)*: Kênh Zalo Bot hỗ trợ nhận **Văn bản** (`message.text.received`) và **Hình ảnh** (`message.image.received`).
+- `NOT SUPPORTED` *(Đã xác minh thực tế 2026-11-29)*: Gửi/nhận file tài liệu (`PDF`/`DOCX`/`CSV`), `audio/voice` và `video` qua Zalo Bot Platform & `@openclaw/zalo` (rơi vào `message.unsupported.received`, không có URL tệp đính kèm). Nhận tệp trực tiếp chỉ khả dụng ở kênh **Zalo OA** (Phase 3).
 - `PARTIALLY CONFIRMED`: Bot trong nhóm có nhận được sự kiện các tin nhắn *không tag* từ server Zalo hay bị server Zalo lọc trước (ảnh hưởng trực tiếp thiết kế Skill Chat Summary).
 - `UNVERIFIED`: Có tồn tại endpoint đọc lại lịch sử tin nhắn cũ trước khi Bot vào nhóm hay không.
 
@@ -202,9 +203,9 @@ Nguyên tắc #5: **n8n xử lý workflow tự động hóa, không thay thế O
 | Loại Media | Kênh Zalo Bot (`@openclaw/zalo`) | Kênh Zalo OA (NestJS Adapter) | Hướng xử lý tới Gemini |
 |---|---|---|---|
 | **Hình ảnh** | Hỗ trợ inbound & outbound (`sendPhoto`), giới hạn `mediaMaxMb: 5`. `CONFIRMED` | Inbound `user_send_image` (`CONFIRMED`); Outbound upload `/v2.0/oa/upload/image` (JPG/PNG, max **1 MB**). `CONFIRMED` | Tải tạm về memory/tmp, kiểm tra MIME/size, truyền sang Gemini Vision, xóa file tạm sau xử lý. |
-| **Tài liệu (PDF/DOCX/CSV)** | Giới hạn `mediaMaxMb: 5`; hỗ trợ thực tế qua `@openclaw/zalo` cần xác minh sandbox. `PARTIALLY CONFIRMED` | Inbound `user_send_file` (`CONFIRMED`); Outbound upload `/v2.0/oa/upload/file` (PDF/DOC/DOCX/CSV, max **5 MB**, lưu 7 ngày). `CONFIRMED` | PDF đưa thẳng qua Gemini native PDF/Files API; DOCX/CSV trích xuất text sạch trước hoặc gửi kèm nếu model hỗ trợ. |
+| **Tài liệu (PDF/DOCX/CSV)** | **`NOT SUPPORTED`** qua `@openclaw/zalo@2026.11.10` (rơi vào `message.unsupported.received`, không kèm file URL; đã test PDF thật `2026-11-29`). | Inbound `user_send_file` (`CONFIRMED`); Outbound upload `/v2.0/oa/upload/file` (PDF/DOC/DOCX/CSV, max **5 MB**, lưu 7 ngày). `CONFIRMED` | Trên Zalo Bot: yêu cầu người dùng chụp ảnh trang tài liệu, dán text hoặc gửi URL. Trên Zalo OA (Phase 3): PDF đưa thẳng qua Gemini native PDF/Files API; DOCX/CSV trích xuất text sạch. |
 | **Liên kết (URL)** | Nhận dạng dưới dạng text/link, xử lý qua Gemini URL Context & Grounding. `CONFIRMED` | Sự kiện `user_send_link` (`CONFIRMED`). | Validate URL (chặn private IP / SSRF — xem `08-security`), dùng URL Context/Grounding. |
-| **Video & Audio** | `PARTIALLY CONFIRMED` trên `@openclaw/zalo` (cần test kích thước & MIME). | Inbound `user_send_video`, `user_send_audio` (`CONFIRMED`); Outbound qua CS API v3 cần test sandbox. `PARTIALLY CONFIRMED` | Nếu tải được hợp lệ và `<= mediaMaxMb` (hoặc ngưỡng cấu hình cho phép), upload qua Gemini Files API (TTL 48h), xóa ngay sau khi phân tích nếu không dùng lại. |
+| **Video & Audio** | **`NOT SUPPORTED`** qua `@openclaw/zalo@2026.11.10` (đã xác minh từ schema event của plugin `2026-11-29`). | Inbound `user_send_video`, `user_send_audio` (`CONFIRMED`); Outbound qua CS API v3 cần test sandbox. `PARTIALLY CONFIRMED` | Trên Zalo OA (Phase 3): nếu tải được hợp lệ và `<= mediaMaxMb`, upload qua Gemini Files API (TTL 48h), xóa ngay sau khi phân tích nếu không dùng lại. |
 
 ---
 
